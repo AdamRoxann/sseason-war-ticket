@@ -1,0 +1,12 @@
+HTTP/2 419 
+date: Thu, 19 Nov 2026 08:27:21 GMT
+content-type: text/html; charset=utf-8
+server: cloudflare
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+cache-control: no-cache, private
+set-cookie: sseason_staging_session=eyJpdiI6Im9IbTNIbjlNenFweGlDTzByZTAzTkE9PSIsInZhbHVlIjoiNmhqR3o4KzFqUTh2M0ZoU0RnQ1lic25zcE9RVUVTa0JuZ2dwa0QvYm9heW81S2RKVnQ1QnVzRzR3WDZ2Y00zaUhYN3dJZkk5dCsxV0M5aDJFUlBySnBuWmxVcCsrc3FvRFl3bkp2MVVmbHhYSWxwdCtzcUdJR3RVRnNQeUsrZmIiLCJtYWMiOiJkNjQ3ZDRhNjk1YjA1NjFjNmIxY2ExZTlmMTgzM2RhMmUyZTEwZDFmYTc5MzAwMDJlOTFhMDI3ZjY2Mzg0YzQ4IiwidGFnIjoiIn0%3D; expires=Thu, 19 Nov 2026 10:27:21 GMT; Max-Age=7200; path=/; secure; httponly; samesite=lax
+cf-cache-status: DYNAMIC
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=wqVwQB16fKNlzuE3WgZBBqWPB0%2B158%2Bc4N5N2zU1oRDTQlRcK91sBKSLdyy5v1uOXne5Do9hgCG%2Ba1OZWOEGfVUTYWPCsONdAY8pryhJf%2BXAXfQClOC4w9OUFAe%2FMaRsdB71FeAyOdkuyO51QNi5LEi3mFk0ZiG83hZV9g%3D%3D"}]}
+cf-ray: a5cdd5cd6ed46eca-SIN
+alt-svc: h3=":443"; ma=86400
+
