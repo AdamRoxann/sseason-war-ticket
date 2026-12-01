@@ -4,12 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\GenerateTicketQr;
+use App\Mail\TicketRejected;
 use App\Models\Event;
+use App\Models\Setting;
 use App\Models\Ticket;
 use App\Models\TicketCategory;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -65,7 +68,7 @@ class AdminController extends Controller
         $ticket->update(['status' => 'issued']);
         GenerateTicketQr::dispatch($ticket);
 
-        return back()->with('success', "Ticket {$ticket->public_code} validated. QR code will be generated shortly.");
+        return back()->with('success', "Ticket {$ticket->public_code} validated. QR code and confirmation email will be sent shortly.");
     }
 
     public function rejectTicket(Ticket $ticket)
@@ -82,7 +85,18 @@ class AdminController extends Controller
             $ticket->update(['status' => 'rejected']);
         });
 
-        return back()->with('success', "Ticket {$ticket->public_code} rejected. The user may re-enter the ticket war.");
+        // Only send rejection email if there are still tickets available.
+        $event = Event::where('is_active', true)->first();
+        $stillAvailable = $event
+            ? $event->categories()->where('is_active', true)->whereColumn('sold', '<', 'quota')->exists()
+            : false;
+
+        if ($stillAvailable) {
+            $ticket->load(['user', 'event', 'category']);
+            Mail::to($ticket->user->email)->queue(new TicketRejected($ticket));
+        }
+
+        return back()->with('success', "Ticket {$ticket->public_code} rejected." . ($stillAvailable ? ' Rejection email sent.' : ' No email sent (sold out).'));
     }
 
     public function searchUsers(Request $request)
@@ -212,5 +226,24 @@ class AdminController extends Controller
             'display_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'batch_type' => ['required', 'string', 'in:normal,bazaar'],
         ]);
+    }
+
+    public function settings()
+    {
+        $settings = [
+            'admin_wa_number' => Setting::get('admin_wa_number', ''),
+        ];
+        return view('admin.settings', compact('settings'));
+    }
+
+    public function updateSettings(Request $request)
+    {
+        $data = $request->validate([
+            'admin_wa_number' => ['nullable', 'string', 'max:20'],
+        ]);
+
+        Setting::set('admin_wa_number', $data['admin_wa_number'] ?? null);
+
+        return back()->with('success', 'Settings saved.');
     }
 }

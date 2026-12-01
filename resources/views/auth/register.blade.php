@@ -2,12 +2,12 @@
 
 @section('content')
 <div class="mx-auto max-w-lg py-12">
-    <p class="text-xs uppercase tracking-[.3em] text-gold">Join the experience</p>
-    <h1 class="mt-3 font-display text-5xl">Create Account</h1>
+    <p class="text-xs uppercase tracking-[.3em] text-gold">Bergabung bersama kami</p>
+    <h1 class="mt-3 font-display text-5xl">Buat Akun</h1>
 
     @if ($errors->any())
         <div role="alert" aria-live="polite" class="mt-6 rounded-lg border border-red-400/50 bg-red-950/30 p-4 text-sm text-red-200">
-            <p class="font-semibold">We couldn't create your account. Please check the following:</p>
+            <p class="font-semibold">Akun tidak dapat dibuat. Periksa hal berikut:</p>
             <ul class="mt-2 list-inside list-disc space-y-1">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -19,27 +19,56 @@
     <form method="POST" action="{{ route('register') }}" enctype="multipart/form-data" class="mt-8 space-y-4">
         @csrf
 
-        @foreach (['name' => 'Full name', 'email' => 'Email address', 'phone' => 'Phone number'] as $field => $label)
-            <div>
-                <label for="{{ $field }}" class="block text-sm">{{ $label }}</label>
-                <input
-                    id="{{ $field }}"
-                    name="{{ $field }}"
-                    value="{{ old($field) }}"
-                    type="{{ $field === 'email' ? 'email' : 'text' }}"
-                    class="form-input mt-2 w-full @error($field) border-red-400 @enderror"
-                    @if ($field !== 'phone') required @endif
-                    @if ($field === 'email') autocomplete="email" @endif
-                >
-                @error($field)
-                    <p class="mt-1 text-sm text-red-300">{{ $message }}</p>
-                @enderror
-            </div>
-        @endforeach
+        <div>
+            <label for="name" class="block text-sm">Nama Lengkap</label>
+            <input
+                id="name"
+                name="name"
+                value="{{ old('name') }}"
+                type="text"
+                class="form-input mt-2 w-full @error('name') border-red-400 @enderror"
+                required
+            >
+            <p class="mt-1 text-xs" style="color:rgba(244,236,215,0.5)">Masukkan nama lengkap Anda sesuai KTP untuk mempercepat proses validasi tiket.</p>
+            @error('name')
+                <p class="mt-1 text-sm text-red-300">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
+            <label for="email" class="block text-sm">Alamat Email</label>
+            <input
+                id="email"
+                name="email"
+                value="{{ old('email') }}"
+                type="email"
+                class="form-input mt-2 w-full @error('email') border-red-400 @enderror"
+                autocomplete="email"
+                required
+            >
+            <p class="mt-1 text-xs" style="color:rgba(244,236,215,0.5)">Masukkan email aktif Anda untuk menerima informasi acara.</p>
+            @error('email')
+                <p class="mt-1 text-sm text-red-300">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
+            <label for="phone" class="block text-sm">Nomor Telepon</label>
+            <input
+                id="phone"
+                name="phone"
+                value="{{ old('phone') }}"
+                type="text"
+                class="form-input mt-2 w-full @error('phone') border-red-400 @enderror"
+            >
+            @error('phone')
+                <p class="mt-1 text-sm text-red-300">{{ $message }}</p>
+            @enderror
+        </div>
 
         {{-- Password with eye toggle --}}
         <div>
-            <label for="password" class="block text-sm">Password</label>
+            <label for="password" class="block text-sm">Kata Sandi</label>
             <div style="position:relative;margin-top:0.5rem">
                 <input
                     id="password"
@@ -60,7 +89,7 @@
                 </button>
             </div>
             <p id="password-hint" class="mt-2 text-xs text-cream/60">
-                Use a password that meets the security requirements shown if validation fails.
+                Gunakan kata sandi yang memenuhi persyaratan keamanan jika validasi gagal.
             </p>
             @error('password')
                 <p id="password-error" role="alert" class="mt-1 text-sm text-red-300">{{ $message }}</p>
@@ -69,7 +98,7 @@
 
         {{-- Confirm password with eye toggle --}}
         <div>
-            <label for="password_confirmation" class="block text-sm">Confirm password</label>
+            <label for="password_confirmation" class="block text-sm">Konfirmasi Kata Sandi</label>
             <div style="position:relative;margin-top:0.5rem">
                 <input
                     id="password_confirmation"
@@ -93,19 +122,19 @@
         {{-- ID document upload --}}
         <div class="rounded-2xl border border-gold/20 p-5" style="background:rgba(0,0,0,0.45)">
             <label class="block text-sm font-semibold" for="id_proof">
-                ID document <span class="text-gold">*</span>
-                <span class="font-normal text-cream/40">(KTP / SIM / Passport)</span>
+                Dokumen Identitas <span class="text-gold">*</span>
+                <span class="font-normal text-cream/40">(KTP / SIM / Paspor)</span>
             </label>
-            <p class="mt-1 text-xs text-cream/55">Upload a photo of your identity document. Accepted: JPG, PNG, WebP, PDF — max 25 MB.</p>
+            <p class="mt-1 text-xs text-cream/55">Unggah foto dokumen identitasmu. Format: JPG, PNG, WebP, PDF — maks 25 MB.</p>
             <div class="mt-2 flex items-center gap-3">
-                <label for="id_proof" class="cursor-pointer rounded-lg border border-cream/25 px-3 py-1.5 text-xs font-medium text-cream/70 hover:border-gold/60 hover:text-gold" style="background:rgba(0,0,0,0.3)">Choose file</label>
-                <span id="id-proof-label" class="text-xs text-cream/45 truncate">No file chosen</span>
+                <label for="id_proof" class="cursor-pointer rounded-lg border border-cream/25 px-3 py-1.5 text-xs font-medium text-cream/70 hover:border-gold/60 hover:text-gold" style="background:rgba(0,0,0,0.3)">Pilih File</label>
+                <span id="id-proof-label" class="text-xs text-cream/45 truncate">Belum ada file</span>
                 <input id="id_proof" name="id_proof" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" class="sr-only" required>
             </div>
             <div id="id-proof-preview" style="display:none" class="mt-3">
                 <img id="id-proof-preview-img" src="" alt="ID preview" class="max-h-48 rounded-xl object-contain">
             </div>
-            <p id="id-proof-error" style="display:none" class="mt-2 text-sm text-red-300">Please upload your ID document.</p>
+            <p id="id-proof-error" style="display:none" class="mt-2 text-sm text-red-300">Harap unggah dokumen identitasmu.</p>
             @error('id_proof')
                 <p class="mt-2 text-sm text-red-300">{{ $message }}</p>
             @enderror
@@ -113,13 +142,17 @@
             <div class="mt-4">
                 <label class="block text-sm font-semibold" for="nik">
                     NIK <span class="text-gold">*</span>
-                    <span class="font-normal text-cream/40">(16-digit ID number)</span>
+                    <span class="font-normal text-cream/40">(16 digit)</span>
                 </label>
-                <p class="mt-1 text-xs text-cream/55">Your 16-digit National ID number from your KTP.</p>
-                <input id="nik" name="nik" type="text" inputmode="numeric" maxlength="16" value="{{ old('nik') }}"
-                    placeholder="0000000000000000"
-                    class="mt-2 w-full rounded-xl border border-cream/20 px-4 py-3 font-mono text-sm text-cream placeholder-cream/30 focus:border-gold focus:outline-none @error('nik') border-red-400 @enderror"
-                    style="background:rgba(0,0,0,0.4)" required>
+                <p class="mt-1 text-xs text-cream/55">Nomor Induk Kependudukan 16 digit dari KTP-mu. Akan terisi otomatis setelah upload foto KTP.</p>
+                <div style="position:relative">
+                    <input id="nik" name="nik" type="text" inputmode="numeric" maxlength="16" value="{{ old('nik') }}"
+                        placeholder="0000000000000000"
+                        class="mt-2 w-full rounded-xl border border-cream/20 px-4 py-3 font-mono text-sm text-cream placeholder-cream/30 focus:border-gold focus:outline-none @error('nik') border-red-400 @enderror"
+                        style="background:rgba(0,0,0,0.4)" required>
+                    <span id="nik-ocr-spinner" style="display:none;position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);font-size:0.7rem;color:#d7bd72;white-space:nowrap">Membaca…</span>
+                </div>
+                <p id="nik-ocr-hint" class="mt-1 text-xs" style="color:rgba(244,236,215,0.4);min-height:1.2em"></p>
                 @error('nik')
                     <p class="mt-2 text-sm text-red-300">{{ $message }}</p>
                 @enderror
@@ -127,12 +160,12 @@
         </div>
 
         <button type="submit" class="w-full rounded-full bg-gold px-6 py-3 font-semibold text-olive">
-            Create account
+            Buat Akun
         </button>
     </form>
 
     <p class="mt-6 text-sm text-cream/60">
-        Already registered? <a class="text-gold" href="{{ route('login') }}">Login</a>
+        Sudah punya akun? <a class="text-gold" href="{{ route('login') }}">Masuk</a>
     </p>
 </div>
 
@@ -164,7 +197,7 @@ idInput.addEventListener('change', function () {
             idPreview.style.display = 'none';
         }
     } else {
-        idLabel.textContent = 'No file chosen';
+        idLabel.textContent = 'Belum ada file';
         idPreview.style.display = 'none';
     }
 });
@@ -173,5 +206,135 @@ idInput.addEventListener('change', function () {
 document.getElementById('nik').addEventListener('input', function () {
     this.value = this.value.replace(/\D/g, '').slice(0, 16);
 });
+
+// OCR: auto-read NIK from KTP image
+(function () {
+    const nikInput   = document.getElementById('nik');
+    const ocrHint    = document.getElementById('nik-ocr-hint');
+    const ocrSpinner = document.getElementById('nik-ocr-spinner');
+
+    function setHint(msg, color) {
+        ocrHint.textContent = msg;
+        ocrHint.style.color = color;
+    }
+
+    function loadTesseract() {
+        if (window.Tesseract) return Promise.resolve(window.Tesseract);
+        return new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+            s.onload  = () => resolve(window.Tesseract);
+            s.onerror = () => reject(new Error('Tesseract load failed'));
+            document.head.appendChild(s);
+        });
+    }
+
+    // Preprocess: scale to a good working resolution + grayscale only
+    // No contrast manipulation — aggressive processing hurts varied KTP fonts
+    function preprocessImage(file) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+            img.onload = () => {
+                const TARGET_W = 1800;
+                let w = img.width, h = img.height;
+                // Upscale only if too small; leave large images as-is
+                if (w < TARGET_W) {
+                    h = Math.round(h * TARGET_W / w);
+                    w = TARGET_W;
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = w; canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(img, 0, 0, w, h);
+                URL.revokeObjectURL(url);
+
+                // Grayscale only — preserves font contrast as-is
+                const id = ctx.getImageData(0, 0, w, h);
+                const d  = id.data;
+                for (let i = 0; i < d.length; i += 4) {
+                    const lum = Math.round(0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2]);
+                    d[i] = d[i+1] = d[i+2] = lum;
+                }
+                ctx.putImageData(id, 0, 0);
+                canvas.toBlob(resolve, 'image/png');
+            };
+            img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+            img.src = url;
+        });
+    }
+
+    // Multi-strategy NIK extraction
+    function extractNIK(text) {
+        const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+
+        // Strategy 1: line immediately after "NIK" label
+        for (let i = 0; i < lines.length; i++) {
+            if (/^NIK\b/i.test(lines[i])) {
+                // NIK might be on same line or next line
+                const same = lines[i].replace(/^NIK[:\s]*/i, '').replace(/\D/g, '');
+                if (same.length >= 16) return same.slice(0, 16);
+                if (i + 1 < lines.length) {
+                    const next = lines[i + 1].replace(/\D/g, '');
+                    if (next.length >= 16) return next.slice(0, 16);
+                }
+            }
+        }
+
+        // Strategy 2: any line whose digits are exactly 16
+        for (const line of lines) {
+            const d = line.replace(/\D/g, '');
+            if (d.length === 16) return d;
+        }
+
+        // Strategy 3: first 16-digit run anywhere in full text
+        // (handles OCR putting spaces inside the number)
+        const allDigits = text.replace(/\D/g, '');
+        const m = allDigits.match(/\d{16}/);
+        return m ? m[0] : null;
+    }
+
+    idInput.addEventListener('change', async function () {
+        const file = this.files?.[0];
+        if (!file || !file.type.startsWith('image/')) return;
+
+        ocrSpinner.style.display = 'inline';
+        setHint('Sedang membaca NIK dari KTP…', '#d7bd72');
+
+        try {
+            const [Tesseract, processedBlob] = await Promise.all([
+                loadTesseract(),
+                preprocessImage(file),
+            ]);
+
+            const worker = await Tesseract.createWorker('eng', 1, {
+                workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
+                corePath:   'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core-simd-lstm.wasm.js',
+                langPath:   'https://tessdata.projectnaptha.com/4.0.0_fast',
+            });
+
+            // PSM 11 = sparse text — best for KTP's mixed font sizes and scattered fields
+            await worker.setParameters({ tessedit_pageseg_mode: '11' });
+
+            const { data: { text } } = await worker.recognize(processedBlob);
+            await worker.terminate();
+
+            const nik = extractNIK(text);
+            if (nik) {
+                nikInput.value = nik;
+                setHint('✓ NIK berhasil terbaca otomatis. Periksa kembali sebelum dikirim.', '#4ade80');
+            } else {
+                setHint('NIK tidak terbaca dari foto. Pastikan foto jelas dan coba lagi, atau isi manual.', 'rgba(244,236,215,0.5)');
+            }
+        } catch {
+            setHint('OCR tidak tersedia. Silakan isi NIK secara manual.', 'rgba(244,236,215,0.5)');
+        } finally {
+            ocrSpinner.style.display = 'none';
+        }
+    });
+})();
 </script>
 @endsection

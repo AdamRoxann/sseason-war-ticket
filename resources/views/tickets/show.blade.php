@@ -2,39 +2,173 @@
 
 @section('content')
 <div class="mx-auto max-w-xl py-10 sm:py-12">
-    <div class="rounded-3xl bg-cream p-6 text-olive shadow-2xl sm:p-8">
-        <p class="text-xs uppercase tracking-[.25em]">Sheila Saukia presents</p>
-        <h1 class="mt-3 font-display text-4xl">A SSeason to Bloom</h1>
-        <div class="my-6 border-t border-olive/20"></div>
-        <p class="text-sm">{{ $ticket->event->venue }}</p>
-        <p class="mt-1 text-sm">{{ $ticket->event->event_starts_at?->format('d F Y') ?? 'Event schedule: To Be Announced (WIB)' }}</p>
-        <div class="my-8 flex justify-center">
+    <div class="rounded-3xl bg-cream text-olive shadow-2xl overflow-hidden">
+        <div class="p-6 sm:p-8">
+            <p class="text-xs uppercase tracking-[.25em]">Sheila Saukia presents</p>
+            <h1 class="mt-3 font-display text-4xl">A SSeason to Bloom</h1>
+            <div class="my-6 border-t border-olive/20"></div>
+
             @if($ticket->status === 'pending_validation')
-                <div class="w-full rounded-2xl border border-amber-500/40 bg-amber-50 px-6 py-5 text-center">
-                    <p class="font-semibold text-amber-700">Awaiting admin validation</p>
-                    <p class="mt-1 text-xs text-amber-600">Your purchase proof has been submitted. An admin will review it and release your QR code shortly.</p>
+
+                @if(session('already_registered'))
+                    <p class="text-xs text-olive/55 mb-6">Status &amp; Tiket Saya: halaman ini akan diperbarui otomatis setelah pengecekan selesai.</p>
+                    <div class="border-t border-olive/15 mb-6"></div>
+                @endif
+
+                <div class="mb-4 rounded-2xl border border-amber-500/30 bg-amber-50 px-5 py-4">
+                    <p class="font-semibold text-amber-700">Pendaftaran tiket Anda berhasil dikirim!</p>
+                    <p class="mt-1 text-xs text-amber-600">Tim kami akan mengecek bukti pembelian Anda maksimal dalam waktu 1x24 jam.</p>
                 </div>
+                <div class="rounded-2xl border border-amber-400/20 bg-amber-50/60 px-5 py-4">
+                    <p class="font-semibold text-amber-700">Sedang Dalam Proses Pengecekan</p>
+                    <p class="mt-2 text-xs leading-relaxed text-amber-600">Bukti pembelian Anda sudah kami terima. Pengecekan oleh admin membutuhkan waktu maksimal 1x24 jam. Hasil pengecekan dan kode QR tiket akan muncul di halaman website ini serta dikirimkan ke email yang Anda daftarkan.</p>
+                </div>
+                <div class="mt-4 rounded-xl border border-olive/15 px-4 py-3 text-center">
+                    <p class="text-xs text-olive/50 uppercase tracking-widest">Nomor Tiket Pendaftaran Anda</p>
+                    <p class="mt-1 font-mono text-xs break-all text-olive/70">{{ $ticket->public_code }}</p>
+                </div>
+                <p class="mt-3 text-center text-xs text-olive/50">{{ auth()->user()->name }}</p>
+
+                @php $wa = \App\Models\Setting::get('admin_wa_number', ''); @endphp
+                @if($wa && session('already_registered'))
+                <p class="mt-4 text-center text-xs text-olive/50">
+                    Pertanyaan? Hubungi Admin WhatsApp kami di
+                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $wa) }}" class="font-semibold text-olive/70">{{ $wa }}</a>.
+                </p>
+                @endif
+
             @elseif($ticket->status === 'rejected')
-                <div class="w-full rounded-2xl border border-red-400/40 bg-red-50 px-6 py-5 text-center">
-                    <p class="font-semibold text-red-700">Proof rejected</p>
-                    <p class="mt-1 text-xs text-red-600">Your purchase proof was not accepted. You may join the ticket war again with a valid receipt.</p>
-                    <a href="{{ route('ticket-war') }}" class="mt-3 inline-block rounded-full bg-red-600 px-5 py-2 text-xs font-semibold text-white hover:bg-red-700">Try again</a>
+                <div class="mb-6 rounded-2xl border border-red-400/40 bg-red-50 px-6 py-5 text-center">
+                    <p class="font-semibold text-red-700">Bukti Ditolak</p>
+                    <p class="mt-1 text-xs text-red-600">Bukti pembelianmu tidak diterima. Kamu bisa ikut ticket war lagi dengan bukti yang valid.</p>
+                    <a href="{{ route('ticket-war') }}" class="mt-3 inline-block rounded-full bg-red-600 px-5 py-2 text-xs font-semibold text-white hover:bg-red-700">Coba lagi</a>
                 </div>
-            @elseif($ticket->qr_path)
-                <img class="h-56 w-56" src="{{ Storage::disk('public')->url($ticket->qr_path) }}" alt="Ticket QR code">
+
             @else
-                <p class="text-sm text-olive/60">QR code is being prepared.</p>
+                {{-- Issued / checked_in --}}
+                <div class="mb-5 rounded-2xl border border-green-600/30 bg-green-50 px-5 py-4 text-center">
+                    <p class="text-xs font-bold uppercase tracking-widest text-green-700">Tiket Aktif — Sudah Tervalidasi</p>
+                </div>
+
+                <p class="text-sm text-center text-olive/70 mb-5 mt-2">Silakan tunjukan Kode QR di bawah ini untuk ditukar menjadi gelang masuk di lokasi acara.</p>
+
+                <div class="my-6 flex justify-center">
+                    @if($ticket->qr_path)
+                        <img class="h-56 w-56" src="{{ Storage::disk('public')->url($ticket->qr_path) }}" alt="Ticket QR code">
+                    @else
+                        <p class="text-sm text-olive/60">Kode QR sedang disiapkan.</p>
+                    @endif
+                </div>
+
+                <p class="text-center text-xs text-olive/50 mb-1">Berlaku untuk 1 orang</p>
+                <p class="mt-1 break-all text-center font-mono text-xs text-olive/40">{{ $ticket->public_code }}</p>
+                <p class="mt-2 text-center text-sm font-semibold">{{ auth()->user()->name }}</p>
+
+                <div class="my-6 border-t border-olive/15"></div>
+
+                <p class="text-sm font-bold text-olive mb-3">Jadwal Tukar Gelang</p>
+                <p class="text-sm text-olive/70 mb-1">Lokasi: Tennis Indoor Senayan</p>
+
+                {{-- Google Maps iframe --}}
+                <div class="my-3 overflow-hidden rounded-xl" style="aspect-ratio:4/3">
+                    <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.336612946618!2d106.79787937460407!3d-6.219266060912461!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f14b5e389f4f%3A0x5bfd802500992d10!2sTennis%20Indoor%20Stadium%20Senayan!5e0!3m2!1sid!2sid!4v1796088692812!5m2!1sid!2sid"
+                        width="100%" height="100%" style="border:0;display:block" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin">
+                    </iframe>
+                </div>
+                <a href="https://maps.app.goo.gl/Tennis-Indoor-Senayan" target="_blank" class="block text-center text-xs font-semibold text-olive/60 underline mb-4">Lihat Lokasi Bazaar di Google Maps</a>
+
+                <ul class="text-sm text-olive/75 leading-relaxed space-y-1 mb-4">
+                    <li>• <strong>Senin, 7 Desember 2026:</strong> Jam 10.00 – 22.00 WIB</li>
+                    <li>• <strong>Selasa, 8 Desember 2026:</strong> Jam 08.00 – 10.00 WIB <span class="text-red-600 font-semibold">(Lewat jam 10.00 pagi, QR hangus)</span></li>
+                </ul>
+
+                <div class="rounded-2xl border border-olive/15 bg-olive/5 px-4 py-4 text-sm text-olive/75 leading-relaxed">
+                    <p class="font-bold text-olive mb-1">Acara A SSeason to Bloom</p>
+                    <p>Lokasi: Tennis Indoor Senayan</p>
+                    <p>Selasa, 8 Desember 2026 — Jam 13.00 WIB</p>
+                    <p class="text-red-600 font-semibold text-xs mt-1">(Pintu ditutup jam 13.00 WIB)</p>
+                </div>
+
+                <div class="my-6 border-t border-olive/15"></div>
+
+                {{-- Syarat & Ketentuan --}}
+                <p class="text-xs font-bold uppercase tracking-widest text-olive mb-4">Syarat, Ketentuan &amp; Tata Tertib Peserta Acara — A SSeason to Bloom</p>
+
+                <div class="space-y-3">
+
+                    <div class="rounded-2xl border border-olive/20 bg-cream/5 px-4 py-3">
+                        <p class="text-xs font-bold text-olive mb-2">1. Keaslian Tiket &amp; Ketentuan Anti-Calo</p>
+                        <ul class="space-y-1.5 text-sm text-olive/80 leading-relaxed">
+                            <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Tiket resmi hanya diterbitkan melalui website resmi SS Fashion dan email masing-masing peserta yang sudah lolos pengecekan.</span></li>
+                            <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>1 Kode QR hanya berlaku untuk 1 orang dan 1 kali penukaran gelang.</span></li>
+                            <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Tiket ini 100% GRATIS dan tidak diperjualbelikan. Penyelenggara tidak bertanggung jawab atas penipuan atau kerugian akibat transaksi jual-beli tiket melalui calo maupun platform di luar kanal resmi SS Fashion.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="rounded-2xl border border-olive/20 bg-cream/5 px-4 py-3">
+                        <p class="text-xs font-bold text-olive mb-2">2. Jadwal &amp; Aturan Penukaran Gelang (Tanpa KTP)</p>
+                        <ul class="space-y-1.5 text-sm text-olive/80 leading-relaxed">
+                            <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Peserta wajib menukarkan Kode QR menjadi gelang masuk di Tennis Indoor Senayan sesuai jadwal berikut:</span></li>
+                            <li class="flex gap-2 pl-4"><span class="flex-shrink-0">◦</span><span><strong>Senin, 7 Desember 2026:</strong> Jam 10.00 – 22.00 WIB</span></li>
+                            <li class="flex gap-2 pl-4"><span class="flex-shrink-0">◦</span><span><strong>Selasa, 8 Desember 2026:</strong> Jam 08.00 – 10.00 WIB <span class="text-red-600 font-semibold">(Lewat jam 10.00 pagi, Kode QR otomatis hangus dan tidak bisa ditukar lagi).</span></span></li>
+                            <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Saat penukaran, peserta tidak perlu membawa KTP, cukup menunjukkan Kode QR asli langsung dari website SS Fashion atau email (foto/screenshot tidak berlaku).</span></li>
+                            <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Penyelenggara berhak menolak penukaran apabila Kode QR tidak valid atau sudah pernah dipakai/di-scan sebelumnya oleh orang lain.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="rounded-2xl border border-olive/20 bg-cream/5 px-4 py-3">
+                        <p class="text-xs font-bold text-olive mb-2">3. Aturan Masuk Ruangan &amp; Pemakaian Gelang</p>
+                        <ul class="space-y-1.5 text-sm text-olive/80 leading-relaxed">
+                            <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Pintu masuk venue dibuka pukul <strong>13.00 WIB</strong> hingga <strong>14.00 WIB</strong>. Setelah pukul 14.00 WIB, akses masuk akan ditutup dan peserta yang terlambat tidak dapat memasuki area acara.</span></li>
+                            <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Wajib memakai gelang masuk selama acara berlangsung. Peserta yang tidak memakai gelang berhak diminta keluar dari area acara oleh panitia.</span></li>
+                            <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Dilarang keluar-masuk ruangan setelah acara dimulai agar tidak mengganggu jalannya acara (jika keluar ruangan, peserta tidak diperkenankan masuk kembali).</span></li>
+                            <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Posisi tempat duduk ditentukan oleh panitia pada saat hari H, dan seluruh peserta wajib duduk serta mengikuti arahan petugas di lapangan.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="rounded-2xl border border-olive/20 bg-cream/5 px-4 py-3">
+                        <p class="text-xs font-bold text-olive mb-2">4. Ketentuan Usia Anak</p>
+                        <ul class="space-y-1.5 text-sm text-olive/80 leading-relaxed">
+                            <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Demi keamanan dan kenyamanan jalannya acara, anak di bawah usia 3 tahun (balita/bayi) tidak diperkenankan masuk ke dalam area konser/acara.</span></li>
+                            <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Anak usia 3 tahun ke atas wajib memiliki tiket/gelang masuk sendiri (1 orang = 1 tiket) dan wajib didampingi oleh orang tua/wali pemegang tiket.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="rounded-2xl border border-red-500/20 bg-red-50/40 px-4 py-3">
+                        <p class="text-xs font-bold text-red-700 mb-2">5. Barang Bawaan &amp; Hal yang Dilarang di Lokasi</p>
+                        <ul class="space-y-1.5 text-sm text-olive/80 leading-relaxed">
+                            <li class="flex gap-2"><span class="text-red-500 flex-shrink-0">✕</span><span>Membawa dan mengonsumsi makanan maupun minuman dari luar ke dalam area acara.</span></li>
+                            <li class="flex gap-2"><span class="text-red-500 flex-shrink-0">✕</span><span>Merokok, termasuk menggunakan rokok elektrik (Vape, IQOS, Pod, dan sejenisnya) di seluruh area acara.</span></li>
+                            <li class="flex gap-2"><span class="text-red-500 flex-shrink-0">✕</span><span>Membawa benda tajam/berbahaya &amp; barang terlarang, seperti gunting, pisau lipat, cutter, senjata api, bahan peledak, korek api berlebih, obat-obatan terlarang, narkoba, psikotropika, serta minuman beralkohol.</span></li>
+                            <li class="flex gap-2"><span class="text-red-500 flex-shrink-0">✕</span><span>Membawa kamera profesional (DSLR, Mirrorless berlensa panjang, dan sejenisnya), tripod, atau tongsis yang mengganggu pandangan tamu lain.</span></li>
+                            <li class="flex gap-2"><span class="text-red-500 flex-shrink-0">✕</span><span>Membawa hewan peliharaan dalam bentuk apa pun ke dalam lokasi acara.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="rounded-2xl border border-olive/20 bg-cream/5 px-4 py-3">
+                        <p class="text-xs font-bold text-olive mb-2">6. Wewenang Penyelenggara &amp; Keadaan Darurat (Force Majeure)</p>
+                        <ul class="space-y-1.5 text-sm text-olive/80 leading-relaxed">
+                            <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Penyelenggara berhak menolak masuk dan/atau mengeluarkan peserta yang tidak menaati syarat, ketentuan, maupun tata tertib acara di atas.</span></li>
+                            <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Dalam keadaan darurat (Force Majeure) seperti bencana alam, wabah penyakit, kerusuhan, atau keadaan darurat lain yang ditetapkan pemerintah, penyelenggara berhak membatalkan dan/atau mengubah jadwal maupun tata letak lokasi acara (venue).</span></li>
+                            <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Penyelenggara berhak mengubah atau menambahkan syarat &amp; ketentuan sewaktu-waktu tanpa pemberitahuan terlebih dahulu demi kelancaran acara.</span></li>
+                        </ul>
+                    </div>
+
+                </div>
             @endif
         </div>
-        <div class="rounded-2xl border border-olive/15 p-4 text-center">
-            <p class="text-xs uppercase tracking-widest text-olive/60">Your ticket tier</p>
-            <p class="mt-1 font-display text-3xl">{{ $ticket->category->name }}</p>
-            <p class="mt-2 text-xs">Show this tier at the event entrance.</p>
-        </div>
-        <p class="mt-5 break-all text-center font-mono text-xs">{{ $ticket->public_code }}</p>
-        <p class="mt-3 text-center text-sm">{{ auth()->user()->name }}</p>
-        <p class="mt-4 text-center text-xs uppercase tracking-wider">Status: {{ str_replace('_', ' ', $ticket->status) }}</p>
+
     </div>
-    <p class="mt-5 text-center text-xs text-cream/50">Present this QR code at the registration desk. Staff will verify your tier and check in your ticket.</p>
+
+    @if(session('already_registered') && $ticket->status === 'pending_validation')
+    <div class="mt-8 rounded-3xl overflow-hidden">
+        <img src="{{ asset('images/final-main-banner.jpg') }}" alt="A SSeason to Bloom" style="display:block;width:100%;height:auto;border-radius:1.5rem">
+    </div>
+    @endif
+
+    @if($ticket->status !== 'pending_validation' && $ticket->status !== 'rejected')
+    <p class="mt-5 text-center text-xs text-cream/50">Simpan halaman ini. Tunjukkan kode QR kepada panitia saat tukar gelang.</p>
+    @endif
 </div>
 @endsection
