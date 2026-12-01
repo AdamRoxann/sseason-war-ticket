@@ -54,41 +54,44 @@
         <div style="max-width:600px;width:100%;border:1px solid rgba(215,189,114,0.25);border-radius:1.5rem;background:#1a1a0f;display:flex;flex-direction:column;max-height:90vh">
 
             {{-- Header --}}
-            <div style="padding:1.5rem 1.75rem 1rem;border-bottom:1px solid rgba(255,255,255,0.08)">
-                <p style="font-size:0.7rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:#d7bd72;margin:0 0 0.4rem">SS Fashion Show 2026</p>
-                <h2 style="margin:0;font-size:1.25rem;font-weight:700;color:#f4ecd7">Syarat & Ketentuan War Tiket</h2>
+            <div style="padding:1.5rem 1.75rem 1rem;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:flex-start;justify-content:space-between;gap:1rem">
+                <div>
+                    <p style="font-size:0.7rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:#d7bd72;margin:0 0 0.4rem">SS Fashion Show 2026</p>
+                    <h2 style="margin:0;font-size:1.25rem;font-weight:700;color:#f4ecd7">Syarat & Ketentuan War Tiket</h2>
+                </div>
+                <a href="{{ route('home') }}" style="display:flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:9999px;background:rgba(255,255,255,0.07);color:rgba(244,236,215,0.6);font-size:1.1rem;line-height:1;text-decoration:none;flex-shrink:0;margin-top:0.1rem" aria-label="Tutup">&times;</a>
             </div>
 
             {{-- Scrollable body --}}
             <div id="tnc-body" style="overflow-y:auto;padding:1.5rem 1.75rem;flex:1;font-size:0.875rem;line-height:1.8;color:rgba(244,236,215,0.8);text-align:left" onscroll="checkTncScroll()">
 
-                <p style="font-weight:700;color:#f4ecd7;margin:0 0 0.5rem">Syarat & Ketentuan Pendaftaran Tiket (Batch 1 - Pembelian TikTok)</p>
+                <p style="font-weight:700;color:#f4ecd7;margin:0 0 0.5rem">Syarat &amp; Ketentuan Pendaftaran Tiket (Batch 1 - Pembelian TikTok)</p>
 
-                <p style="font-weight:700;color:#d7bd72;margin:1.25rem 0 0.4rem">1. Ketentuan Akun & Identitas (1 Orang = 1 Tiket)</p>
-                <p style="margin:0">Setiap 1 akun / 1 KTP / 1 nomor HP hanya boleh mendaftarkan 1 resi (bukti pembelian) dan hanya berhak mendapatkan maksimal 1 tiket.</p>
+                <p style="font-weight:700;color:#d7bd72;margin:1.25rem 0 0.4rem">1. Ketentuan Akun &amp; Identitas (1 Orang = 1 Tiket)</p>
+                <p style="margin:0">• Setiap 1 akun / 1 KTP / 1 nomor HP hanya boleh mendaftarkan 1 resi (bukti pembelian) dan hanya berhak mendapatkan maksimal 1 tiket.</p>
 
                 <p style="font-weight:700;color:#d7bd72;margin:1.25rem 0 0.4rem">2. Syarat Bukti Pembelian / Resi TikTok</p>
-                <p style="margin:0 0 0.5rem">Bukti pembelian wajib berupa screenshot (tangkap layar) asli dari aplikasi TikTok Shop resmi SS Fashion dengan tanggal transaksi mulai <strong style="color:#f4ecd7">27 November 2026</strong> dan seterusnya (transaksi sebelum tanggal 27 November tidak berlaku).</p>
-                <p style="margin:0 0 0.5rem"><strong style="color:#f4ecd7">Wajib Pembayaran Non-COD (Lunas):</strong> Pesanan harus sudah dibayar lunas melalui metode non-COD (transfer bank, virtual account, e-wallet, kartu debit/kredit, dll). Pesanan dengan metode pembayaran COD (Bayar di Tempat) tidak berlaku / tidak dapat didaftarkan.</p>
-                <p style="margin:0 0 0.5rem">Nomor pesanan (Order ID), metode pembayaran, tanggal pembelian, dan nama produk harus terlihat utuh, jelas, dan tidak buram/terpotong.</p>
-                <p style="margin:0 0 0.5rem">1 nomor resi/pesanan hanya bisa digunakan untuk 1 kali pendaftaran (tidak bisa dipakai ulang oleh akun lain).</p>
-                <p style="margin:0">Pesanan yang didaftarkan wajib berstatus berhasil/dibayar (tidak dibatalkan / tidak refund / tidak return). Jika pesanan dibatalkan setelah daftar, tiket otomatis hangus.</p>
+                <p style="margin:0 0 0.4rem">• Bukti pembelian wajib berupa screenshot (tangkap layar) asli dari aplikasi TikTok Shop resmi SS Fashion dengan tanggal transaksi mulai <strong style="color:#f4ecd7">27 November 2026</strong> dan seterusnya (transaksi sebelum tanggal 27 November tidak berlaku).</p>
+                <p style="margin:0 0 0.4rem">• <strong style="color:#f4ecd7">Wajib Pembayaran Non-COD (Lunas):</strong> Pesanan harus sudah dibayar lunas melalui metode non-COD (transfer bank, virtual account, e-wallet, kartu debit/kredit, dll). Pesanan dengan metode pembayaran COD (Bayar di Tempat) tidak berlaku / tidak dapat didaftarkan.</p>
+                <p style="margin:0 0 0.4rem">• Nomor pesanan (Order ID), metode pembayaran, tanggal pembelian, dan nama produk harus terlihat utuh, jelas, dan tidak buram/terpotong.</p>
+                <p style="margin:0 0 0.4rem">• 1 nomor resi/pesanan hanya bisa digunakan untuk 1 kali pendaftaran (tidak bisa dipakai ulang oleh akun lain).</p>
+                <p style="margin:0">• Pesanan yang didaftarkan wajib berstatus berhasil/dibayar (tidak dibatalkan / tidak refund / tidak return). Jika pesanan dibatalkan setelah daftar, tiket otomatis hangus.</p>
 
                 <p style="font-weight:700;color:#d7bd72;margin:1.25rem 0 0.4rem">3. Sanksi Pemalsuan Bukti Belanja</p>
-                <p style="margin:0">Jika terbukti mengunggah bukti pembelian palsu, hasil editan, milik orang lain, atau menggunakan satu resi secara berulang-ulang, maka pendaftaran otomatis dibatalkan (hangus) dan akun Anda diblokir (tidak bisa mendapatkan tiket sama sekali).</p>
+                <p style="margin:0">• Jika terbukti mengunggah bukti pembelian palsu, hasil editan, milik orang lain, atau menggunakan satu resi secara berulang-ulang, maka pendaftaran otomatis dibatalkan (hangus) dan akun Anda diblokir (tidak bisa mendapatkan tiket sama sekali).</p>
 
-                <p style="font-weight:700;color:#d7bd72;margin:1.25rem 0 0.4rem">4. Sistem War Tiket & Kuota Terbatas</p>
-                <p style="margin:0 0 0.5rem">Pendaftaran menggunakan sistem war tiket (siapa cepat dia dapat) dengan kuota yang sangat terbatas.</p>
-                <p style="margin:0">Berhasil mengunggah bukti pembelian belum menjamin otomatis mendapat tiket, karena seluruh data akan dicek terlebih dahulu oleh tim admin (maksimal 1x24 jam) sesuai urutan pendaftaran dan ketersediaan kuota.</p>
+                <p style="font-weight:700;color:#d7bd72;margin:1.25rem 0 0.4rem">4. Sistem War Tiket &amp; Kuota Terbatas</p>
+                <p style="margin:0 0 0.4rem">• Pendaftaran menggunakan sistem war tiket (siapa cepat dia dapat) dengan kuota yang sangat terbatas.</p>
+                <p style="margin:0">• Berhasil mengunggah bukti pembelian belum menjamin otomatis mendapat tiket, karena seluruh data akan dicek terlebih dahulu oleh tim admin (maksimal 1x24 jam) sesuai urutan pendaftaran dan ketersediaan kuota.</p>
 
-                <p style="font-weight:700;color:#d7bd72;margin:1.25rem 0 0.4rem">5. Tiket Gratis & Anti-Calo</p>
-                <p style="margin:0 0 0.5rem">Tiket ini <strong style="color:#f4ecd7">100% GRATIS</strong>, tidak dipungut biaya apa pun, tidak dapat diuangkan, dan dilarang keras untuk diperjualbelikan atau dipindahtangankan kepada orang lain.</p>
-                <p style="margin:0">Penyelenggara tidak bertanggung jawab atas penipuan atau kerugian akibat transaksi jual-beli tiket di luar website resmi SS Fashion.</p>
+                <p style="font-weight:700;color:#d7bd72;margin:1.25rem 0 0.4rem">5. Tiket Gratis &amp; Anti-Calo</p>
+                <p style="margin:0 0 0.4rem">• Tiket ini <strong style="color:#f4ecd7">100% GRATIS</strong>, tidak dipungut biaya apa pun, tidak dapat diuangkan, dan dilarang keras untuk diperjualbelikan atau dipindahtangankan kepada orang lain.</p>
+                <p style="margin:0">• Penyelenggara tidak bertanggung jawab atas penipuan atau kerugian akibat transaksi jual-beli tiket di luar website resmi SS Fashion.</p>
 
-                <p style="font-weight:700;color:#d7bd72;margin:1.25rem 0 0.4rem">6. Ketentuan Umum & Keputusan Panitia</p>
-                <p style="margin:0 0 0.5rem">Dengan mendaftar, peserta dianggap sudah membaca, memahami, dan menyetujui seluruh aturan acara (termasuk jadwal tukar gelang dan tata tertib di lokasi).</p>
-                <p style="margin:0 0 0.5rem">Panitia berhak membatalkan tiket secara sepihak apabila ditemukan pelanggaran terhadap syarat & ketentuan di atas.</p>
-                <p style="margin:0">Keputusan tim admin dan penyelenggara bersifat mutlak dan tidak dapat diganggu gugat.</p>
+                <p style="font-weight:700;color:#d7bd72;margin:1.25rem 0 0.4rem">6. Ketentuan Umum &amp; Keputusan Panitia</p>
+                <p style="margin:0 0 0.4rem">• Dengan mendaftar, peserta dianggap sudah membaca, memahami, dan menyetujui seluruh aturan acara (termasuk jadwal tukar gelang dan tata tertib di lokasi).</p>
+                <p style="margin:0 0 0.4rem">• Panitia berhak membatalkan tiket secara sepihak apabila ditemukan pelanggaran terhadap syarat &amp; ketentuan di atas.</p>
+                <p style="margin:0">• Keputusan tim admin dan penyelenggara bersifat mutlak dan tidak dapat diganggu gugat.</p>
 
                 <div style="height:1.5rem"></div>
             </div>
@@ -100,7 +103,7 @@
                 <label style="display:flex;align-items:flex-start;gap:0.75rem;cursor:pointer;margin-bottom:1rem">
                     <input type="checkbox" id="tnc-agree" style="margin-top:0.2rem;width:1rem;height:1rem;accent-color:#d7bd72;cursor:pointer;flex-shrink:0" disabled>
                     <span style="font-size:0.8rem;line-height:1.6;color:rgba(244,236,215,0.75)">
-                        Saya sudah membaca dan setuju dengan Syarat & Ketentuan di atas
+                        Saya sudah membaca dan setuju dengan Syarat &amp; Ketentuan di atas
                         <span style="color:#f4ecd7;font-weight:600">(1 KTP = 1 Resi, transaksi mulai 27 Nov, pembayaran Non-COD / sudah lunas, dan tidak memalsukan bukti belanja).</span>
                     </span>
                 </label>

@@ -3,17 +3,12 @@
 <div class="mx-auto max-w-2xl py-16 text-center">
     <p class="text-xs uppercase tracking-[.3em] text-gold">Ruang Tunggu Pendaftaran SS Fashion</p>
     <h1 id="waiting-heading" class="mt-4 font-display text-5xl">{{ $entry->status === 'admitted' ? 'Giliranmu Telah Tiba!' : 'Mohon tunggu sebentar' }}</h1>
-    <p id="waiting-sub" class="mt-5 text-cream/70">{{ $entry->status === 'admitted' ? 'Silakan klik tombol di bawah ini sekarang juga untuk memilih dan memesan tiket Anda.' : 'Harap tetap buka halaman ini. Giliranmu akan ditetapkan secara otomatis.' }}</p>
-
-    <div class="my-10 rounded-3xl border border-gold/30 bg-black/20 p-10">
-        <p class="text-xs uppercase tracking-widest text-cream/50">Posisi antrianmu</p>
-        <p id="queue-position" class="mt-3 font-display text-7xl text-gold">{{ $status['position'] ?? '—' }}</p>
-        <p id="queue-status" class="mt-4 text-lg">{{ $status['status']==='admitted'?'Giliranmu telah tiba!':'Sedang menunggu giliran…' }}</p>
-    </div>
+    <p id="waiting-sub" class="mt-5 text-cream/70">{{ $entry->status === 'admitted' ? 'Silakan klik tombol di bawah ini sekarang juga untuk memilih dan memesan tiket Anda.' : 'Tetap di halaman ini. Jika halaman ditutup atau di-refresh, posisi antrian Anda akan terulang dari paling belakang.' }}</p>
 
     {{-- Countdown timer — only visible when admitted --}}
-    <div id="admit-timer" style="{{ $entry->status === 'admitted' ? '' : 'display:none' }}">
-        <div id="timer-bar" style="display:inline-flex;align-items:center;gap:0.75rem;border:1px solid rgba(215,189,114,0.3);border-radius:9999px;padding:0.5rem 1.25rem;margin-bottom:1.25rem;background:rgba(0,0,0,0.2)">
+    <div id="admit-timer" style="{{ $entry->status === 'admitted' ? '' : 'display:none' }};margin-top:1.75rem">
+        <p style="font-size:0.8rem;color:rgba(244,236,215,0.5);margin-bottom:0.75rem">Segera klik dalam</p>
+        <div id="timer-bar" style="display:inline-flex;align-items:center;gap:0.75rem;border:1px solid rgba(215,189,114,0.3);border-radius:9999px;padding:0.5rem 1.25rem;margin-bottom:0.75rem;background:rgba(0,0,0,0.2)">
             <svg width="36" height="36" viewBox="0 0 36 36" style="transform:rotate(-90deg)">
                 <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3"/>
                 <circle id="timer-ring" cx="18" cy="18" r="15" fill="none" stroke="#D7BD72" stroke-width="3"
@@ -23,13 +18,19 @@
             </svg>
             <div style="text-align:left">
                 <span id="timer-display" style="font-size:1.1rem;font-weight:700;font-variant-numeric:tabular-nums">5:00</span>
-                <span id="timer-label" style="display:block;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:rgba(244,236,215,0.5)">tersisa untuk checkout</span>
+                <span id="timer-label" style="display:block;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:rgba(244,236,215,0.5)">waktu tersisa</span>
             </div>
         </div>
-        <p id="timer-warning" style="font-size:0.8rem;color:rgba(244,236,215,0.5);margin-bottom:1rem">Segera klik dalam waktu 5 menit sebelum giliran Anda hangus dan dialihkan ke antrian berikutnya.</p>
+        <p id="timer-warning" style="font-size:0.8rem;color:rgba(244,236,215,0.5);margin-bottom:2rem">sebelum giliran Anda hangus dan dialihkan ke antrian berikutnya.</p>
     </div>
 
     <a id="continue-link" href="{{ route('waiting-room.checkout-form',$entry) }}" class="{{ $entry->status==='admitted'?'':'hidden' }} rounded-full bg-gold px-8 py-3 font-semibold text-olive">Lanjut pilih tiket</a>
+
+    <div class="my-10 rounded-3xl border border-gold/30 bg-black/20 p-10">
+        <p class="text-xs uppercase tracking-widest text-cream/50">Posisi antrianmu</p>
+        <p id="queue-position" class="mt-3 font-display text-7xl text-gold">{{ $status['position'] ?? '—' }}</p>
+        <p id="queue-status" class="mt-4 text-lg">{{ $status['status']==='admitted'?'Giliranmu telah tiba!':'Sedang menunggu giliran…' }}</p>
+    </div>
     <p class="mt-6 text-xs text-cream/40">ID Antrian: {{ $entry->queue_token }}</p>
 </div>
 <script>

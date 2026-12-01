@@ -263,7 +263,7 @@
             <p>Lokasi: <strong>Tennis Indoor Senayan</strong></p>
             <p>• <strong>Senin, 7 Des 2026:</strong> Jam 10.00 – 22.00 WIB</p>
             <p>• <strong>Selasa, 8 Des 2026:</strong> Jam 08.00 – 10.00 WIB <span class="red">(Lewat 10.00 pagi, QR hangus)</span></p>
-            <p style="margin-top:3px"><strong>Acara Utama:</strong> Tennis Indoor Senayan — Selasa, 8 Des 2026 — Jam 13.00 WIB <span class="red">(Pintu tutup 13.00 WIB)</span></p>
+            <p style="margin-top:3px"><strong>Acara Utama:</strong> Tennis Indoor Senayan — Selasa, 8 Des 2026 — Jam 14.00 WIB <span class="red">(Pintu tutup 14.00 WIB)</span></p>
         </div>
 
         <hr class="divider">
