@@ -55,7 +55,11 @@ class TicketWarController extends Controller
         $normalSoldOut = $event
             ? !$event->categories()->where('is_active', true)->where('batch_type', 'normal')->whereColumn('sold', '<', 'quota')->exists()
             : false;
-        return view('home', compact('event', 'hasBazaarTier', 'normalSoldOut'));
+        $userTicket = auth()->check()
+            ? Ticket::where('user_id', auth()->id())->latest()->first()
+            : null;
+
+        return view('home', compact('event', 'hasBazaarTier', 'normalSoldOut', 'userTicket'));
     }
 
     public function show()
@@ -299,7 +303,7 @@ class TicketWarController extends Controller
         Mail::to($ticket->user->email)->queue(new TicketPendingValidation($ticket->load(['user', 'event', 'category'])));
 
         return redirect()->route('tickets.show', $ticket)
-            ->with('success', 'Your checkout request has been submitted! An admin will review your proof and release your ticket shortly.');
+            ;
     }
 
     public function scanPage()
@@ -380,10 +384,13 @@ class TicketWarController extends Controller
 
     public function myTickets()
     {
-        $tickets = Ticket::with(['event', 'category'])
-            ->where('user_id', auth()->id())->latest()->get();
+        $ticket = Ticket::where('user_id', auth()->id())->latest()->first();
 
-        return view('tickets.index', compact('tickets'));
+        if ($ticket) {
+            return redirect()->route('tickets.show', $ticket);
+        }
+
+        return redirect()->route('home');
     }
 
     public function ticket(Ticket $ticket)

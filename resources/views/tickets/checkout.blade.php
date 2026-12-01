@@ -4,9 +4,9 @@
 <div class="mx-auto max-w-5xl py-10 sm:py-14">
     <div class="max-w-2xl">
         <p class="text-xs uppercase tracking-[.3em] text-gold">Giliranmu</p>
-        <h1 class="mt-3 font-display text-5xl sm:text-6xl">Pilih Kategori Tiket</h1>
-        <p class="mt-4 text-sm leading-6 text-cream/65">Silakan klik kotak kategori tiket di bawah, lalu masukkan foto bukti pembelian TikTok Anda. (1 akun maksimal 1 tiket)</p>
-        <p class="mt-2 text-sm leading-6 text-cream/65">Segera selesaikan pengisian data di bawah sebelum waktu habis.</p>
+        <h1 class="mt-3 font-display text-5xl sm:text-6xl">BATCH 1 - TIKTOK SALE</h1>
+        <p class="mt-4 text-sm leading-6 text-cream/65">Anda mengikuti war tiket A SSeason to Bloom BATCH 1 - TIKTOK SALE.</p>
+        <p class="mt-1 text-sm leading-6 text-cream/65">Masukkan foto bukti belanja TikTok, pastikan Nomor Order tercantum.</p>
     </div>
 
     {{-- Countdown timer --}}
@@ -31,7 +31,7 @@
     <form method="POST" action="{{ route('waiting-room.checkout', $entry) }}" enctype="multipart/form-data" class="mt-8" id="checkout-form">
         @csrf
         <fieldset>
-            <legend class="text-lg font-semibold">Pilih Kategori Tiket</legend>
+            <legend class="text-lg font-semibold">Kategori Tiket</legend>
             <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach($categories as $category)
                     <label class="relative block cursor-pointer">
@@ -225,7 +225,7 @@
                         <p style="font-size:3rem">⏰</p>
                         <h2 style="margin-top:1.25rem;font-size:1.75rem;font-weight:700;font-family:inherit">Waktu Giliran Anda Habis</h2>
                         <p style="margin-top:1rem;font-size:0.875rem;line-height:1.6;color:rgba(255,255,255,0.6)">
-                            Waktu 5 menit untuk melakukan checkout telah habis. Kamu bisa mengambil antrian ulang dan mencoba kembali.
+                            Maaf, karena melewati batas waktu 5 menit, sesi Anda telah berakhir. Silakan klik tombol di bawah untuk mengambil nomor antrian baru.
                         </p>
                         <a href="${ticketWarUrl}" style="display:inline-block;margin-top:2rem;padding:0.75rem 2rem;border-radius:9999px;background:#D7BD72;color:#3d3d1a;font-weight:600;text-decoration:none">
                             Ambil Antrian Ulang

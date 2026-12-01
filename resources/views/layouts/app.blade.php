@@ -12,7 +12,11 @@
 <header class="mx-auto flex max-w-7xl items-center justify-between px-6 py-6">
     <a href="{{ route('home') }}"><img src="{{ asset('images/ss-logo.png') }}?v={{ filemtime(public_path('images/ss-logo.png')) }}" alt="SS Logo" class="site-logo"></a>
     <nav class="flex items-center gap-4 text-sm">
-        @auth <a href="{{ route('tickets.index') }}" class="hover:text-gold" style="white-space: nowrap">Tiket Saya</a>
+        @auth
+        @php $navTicket = \App\Models\Ticket::where('user_id', auth()->id())->latest()->first(); @endphp
+        @if($navTicket)
+        <a href="{{ route('tickets.show', $navTicket) }}" class="hover:text-gold" style="white-space: nowrap">Tiket Saya</a>
+        @endif
         @if(auth()->user()->is_admin)
             <a href="{{ route('admin.dashboard') }}" class="hover:text-gold">Admin</a>
             <a href="{{ route('admin.events') }}" class="hover:text-gold">Manage Events & Tiers</a>

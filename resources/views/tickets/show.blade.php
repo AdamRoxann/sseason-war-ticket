@@ -15,27 +15,22 @@
                     <div class="border-t border-olive/15 mb-6"></div>
                 @endif
 
-                <div class="mb-4 rounded-2xl border border-amber-500/30 bg-amber-50 px-5 py-4">
-                    <p class="font-semibold text-amber-700">Pendaftaran tiket Anda berhasil dikirim!</p>
-                    <p class="mt-1 text-xs text-amber-600">Tim kami akan mengecek bukti pembelian Anda maksimal dalam waktu 1x24 jam.</p>
-                </div>
                 <div class="rounded-2xl border border-amber-400/20 bg-amber-50/60 px-5 py-4">
-                    <p class="font-semibold text-amber-700">Sedang Dalam Proses Pengecekan</p>
-                    <p class="mt-2 text-xs leading-relaxed text-amber-600">Bukti pembelian Anda sudah kami terima. Pengecekan oleh admin membutuhkan waktu maksimal 1x24 jam. Hasil pengecekan dan kode QR tiket akan muncul di halaman website ini serta dikirimkan ke email yang Anda daftarkan.</p>
+                    <p class="font-semibold text-amber-700">Pendaftaran Tiket Anda Sudah Kami Terima!</p>
+                    <p class="mt-3 text-xs leading-relaxed text-amber-600">Terima kasih, bukti pembelian Anda sudah masuk ke sistem kami dan sedang dalam proses pengecekan (maksimal 1x24 jam). Anda tidak perlu mendaftar ulang. Silakan cek halaman ini atau email Anda secara berkala untuk melihat tiket QR Anda.</p>
+                    @php $wa = \App\Models\Setting::get('admin_wa_number', ''); @endphp
+                    @if($wa)
+                    <p class="mt-3 text-xs text-amber-600">Jika ada pertanyaan, silakan hubungi Admin WhatsApp kami di <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $wa) }}" class="font-semibold text-amber-700">{{ $wa }}</a>.</p>
+                    @endif
                 </div>
                 <div class="mt-4 rounded-xl border border-olive/15 px-4 py-3 text-center">
                     <p class="text-xs text-olive/50 uppercase tracking-widest">Nomor Tiket Pendaftaran Anda</p>
                     <p class="mt-1 font-mono text-xs break-all text-olive/70">{{ $ticket->public_code }}</p>
+                    @if($ticket->category)
+                    <p class="mt-2 text-xs font-semibold text-olive/60 uppercase tracking-wider">{{ $ticket->category->name }}</p>
+                    @endif
                 </div>
                 <p class="mt-3 text-center text-xs text-olive/50">{{ auth()->user()->name }}</p>
-
-                @php $wa = \App\Models\Setting::get('admin_wa_number', ''); @endphp
-                @if($wa && session('already_registered'))
-                <p class="mt-4 text-center text-xs text-olive/50">
-                    Pertanyaan? Hubungi Admin WhatsApp kami di
-                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $wa) }}" class="font-semibold text-olive/70">{{ $wa }}</a>.
-                </p>
-                @endif
 
             @elseif($ticket->status === 'rejected')
                 <div class="mb-6 rounded-2xl border border-red-400/40 bg-red-50 px-6 py-5 text-center">
@@ -84,10 +79,10 @@
                 </ul>
 
                 <div class="rounded-2xl border border-olive/15 bg-olive/5 px-4 py-4 text-sm text-olive/75 leading-relaxed">
-                    <p class="font-bold text-olive mb-1">Acara A SSeason to Bloom</p>
+                    <p class="font-bold text-olive mb-1">A SSeason to Bloom</p>
                     <p>Lokasi: Tennis Indoor Senayan</p>
-                    <p>Selasa, 8 Desember 2026 — Jam 13.00 WIB</p>
-                    <p class="text-red-600 font-semibold text-xs mt-1">(Pintu ditutup jam 13.00 WIB)</p>
+                    <p>Selasa, 8 Desember 2026 — Jam 14.00 WIB</p>
+                    <p class="text-red-600 font-semibold text-xs mt-1">(Pintu ditutup jam 14.00 WIB)</p>
                 </div>
 
                 <div class="my-6 border-t border-olive/15"></div>
