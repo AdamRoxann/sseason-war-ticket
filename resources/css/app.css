@@ -25,7 +25,7 @@ body {
     background-color: #29291b;
     background-image:
         linear-gradient(180deg, rgba(24, 25, 16, .48), rgba(24, 25, 16, .78)),
-        url("/images/background-image.jpeg");
+        url("/images/background-clear.jpg");
     background-position: center top;
     background-size: cover;
     background-repeat: no-repeat;
@@ -158,9 +158,9 @@ body {
 .landing-title {
     color: #f4ecd7;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(2rem, 5vw, 4.2rem);
+    font-size: clamp(1.1rem, 4.8vw, 4.2rem);
     font-weight: 500;
-    line-height: 1.08;
+    line-height: 1.15;
     letter-spacing: -.045em;
 }
 

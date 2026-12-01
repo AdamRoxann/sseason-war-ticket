@@ -26,11 +26,11 @@ return Application::configure(basePath: dirname(__DIR__))
             }
             $status = $e->getStatusCode();
             $messages = [
-                403 => ['Access denied.', 'You do not have permission to view this page.'],
-                404 => ['Page not found.', 'The page you are looking for does not exist or has been moved.'],
-                419 => ['Session expired.', 'Your session has expired. Please refresh the page and try again.'],
-                429 => ['Too many requests.', 'You are doing that too fast. Please wait a moment and try again.'],
-                500 => ['Something went wrong.', 'An unexpected error occurred on our end. Please try again later.'],
+                403 => ['Akses Ditolak.', 'Kamu tidak memiliki izin untuk mengakses halaman ini.'],
+                404 => ['Halaman Tidak Ditemukan.', 'Halaman yang kamu cari tidak ada atau telah dipindahkan.'],
+                419 => ['Sesi Berakhir.', 'Sesimu telah berakhir. Silakan refresh halaman dan coba lagi.'],
+                429 => ['Terlalu Banyak Permintaan.', 'Kamu melakukan terlalu banyak permintaan. Mohon tunggu sebentar dan coba lagi.'],
+                500 => ['Terjadi Kesalahan.', 'Terjadi kesalahan pada sistem kami. Silakan coba lagi nanti.'],
             ];
             [$title, $description] = $messages[$status] ?? ["Error {$status}", 'Something went wrong. Please try again.'];
             return response()->view('errors.generic', compact('status', 'title', 'description'), $status);

@@ -9,8 +9,10 @@ use App\Models\TicketCategory;
 use App\Models\WaitingRoomEntry;
 use App\Services\WaitingRoomService;
 use App\Jobs\GenerateTicketQr;
+use App\Mail\TicketPendingValidation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -22,11 +24,38 @@ class TicketWarController extends Controller
         return Event::where('is_active', true)->with('categories')->firstOrFail();
     }
 
-    public function home()
+    public function availability()
     {
         $event = Event::where('is_active', true)->first();
+        $available = $event
+            ? $event->categories()->where('is_active', true)->whereColumn('sold', '<', 'quota')->exists()
+            : false;
+        return response()->json(['available' => $available]);
+    }
+
+    public function home()
+    {
+        // Redirect logged-in users who already have an active ticket straight to their ticket page.
+        if (auth()->check()) {
+            $event = Event::where('is_active', true)->first();
+            if ($event) {
+                $existing = Ticket::where('event_id', $event->id)
+                    ->where('user_id', auth()->id())
+                    ->whereIn('status', ['pending_validation', 'issued', 'checked_in'])
+                    ->first();
+                if ($existing) {
+                    return redirect()->route('tickets.show', $existing)
+                        ->with('already_registered', true);
+                }
+            }
+        }
+
+        $event = Event::where('is_active', true)->first();
         $hasBazaarTier = $event ? $event->categories()->where('is_active', true)->where('batch_type', 'bazaar')->exists() : false;
-        return view('home', compact('event', 'hasBazaarTier'));
+        $normalSoldOut = $event
+            ? !$event->categories()->where('is_active', true)->where('batch_type', 'normal')->whereColumn('sold', '<', 'quota')->exists()
+            : false;
+        return view('home', compact('event', 'hasBazaarTier', 'normalSoldOut'));
     }
 
     public function show()
@@ -107,6 +136,11 @@ class TicketWarController extends Controller
             return view('tickets.checkout-expired');
         }
 
+        // Set a fresh checkout window each time the form is loaded.
+        $checkoutMinutes = (int) config('ticketwar.checkout_minutes', 5);
+        $entry->update(['checkout_expires_at' => now()->addMinutes($checkoutMinutes)]);
+        $entry->refresh();
+
         $categories = $entry->event->categories()->where('is_active', true)->get();
         return view('tickets.checkout', compact('entry', 'categories'));
     }
@@ -127,7 +161,7 @@ class TicketWarController extends Controller
         }
         $data = $request->validate($rules);
 
-        if ($entry->status !== 'admitted' || !$entry->expires_at || $entry->expires_at->isPast()) {
+        if ($entry->status !== 'admitted' || !$entry->checkout_expires_at || $entry->checkout_expires_at->isPast()) {
             throw ValidationException::withMessages([
                 'queue' => 'Your queue access has expired. Please return to the ticket page for assistance.',
             ]);
@@ -261,6 +295,8 @@ class TicketWarController extends Controller
 
             return $ticket;
         }, 3);
+
+        Mail::to($ticket->user->email)->queue(new TicketPendingValidation($ticket->load(['user', 'event', 'category'])));
 
         return redirect()->route('tickets.show', $ticket)
             ->with('success', 'Your checkout request has been submitted! An admin will review your proof and release your ticket shortly.');

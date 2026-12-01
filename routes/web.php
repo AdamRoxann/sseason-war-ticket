@@ -21,6 +21,7 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->midd
 
 Route::middleware('auth')->group(function () {
     Route::get('/ticket-war', [TicketWarController::class, 'show'])->name('ticket-war');
+    Route::get('/ticket-war/availability', [TicketWarController::class, 'availability'])->name('ticket-war.availability');
     Route::post('/waiting-room/enter', [TicketWarController::class, 'enter'])->name('waiting-room.enter');
     Route::post('/waiting-room/enter-manual', [TicketWarController::class, 'enterManual'])->name('waiting-room.enter-manual');
     Route::get('/waiting-room/{entry}', [TicketWarController::class, 'waitingRoom'])->name('waiting-room.show');
@@ -60,4 +61,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('/bazaar-codes/{bazaarCode}/link', [BazaarCodeController::class, 'linkUser'])->name('bazaar-codes.link');
     Route::post('/bazaar-codes/{bazaarCode}/unlink', [BazaarCodeController::class, 'unlinkUser'])->name('bazaar-codes.unlink');
     Route::delete('/bazaar-codes/{bazaarCode}', [BazaarCodeController::class, 'destroy'])->name('bazaar-codes.destroy');
+    Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
+    Route::post('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
 });
