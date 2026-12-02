@@ -49,6 +49,69 @@ class AdminController extends Controller
         return view('admin.users', compact('users'));
     }
 
+    public function storeUser(Request $request)
+    {
+        $data = $request->validate([
+            'name'     => ['required', 'string', 'max:255'],
+            'email'    => ['required', 'email', 'max:255', 'unique:users'],
+            'phone'    => ['nullable', 'string', 'max:30'],
+            'password' => ['required', 'string', 'min:8'],
+            'is_admin' => ['nullable', 'boolean'],
+        ]);
+
+        $data['password'] = bcrypt($data['password']);
+        $data['is_admin'] = $request->boolean('is_admin');
+
+        $user = User::create($data);
+
+        ActivityLogger::log('user_created', 'Created ' . ($data['is_admin'] ? 'admin' : 'user') . ' account for ' . $user->name . ' (' . $user->email . ')', $user, [
+            'email'    => $user->email,
+            'is_admin' => $user->is_admin,
+        ]);
+
+        return back()->with('success', 'Akun ' . ($user->is_admin ? 'admin' : 'user') . ' untuk ' . $user->name . ' berhasil dibuat.');
+    }
+
+    public function editUser(User $user)
+    {
+        return view('admin.users.edit', compact('user'));
+    }
+
+    public function updateUser(Request $request, User $user)
+    {
+        $data = $request->validate([
+            'name'     => ['required', 'string', 'max:255'],
+            'email'    => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'phone'    => ['nullable', 'string', 'max:30'],
+            'is_admin' => ['nullable', 'boolean'],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $changes = [];
+        if ($user->name !== $data['name']) $changes[] = 'name';
+        if ($user->email !== $data['email']) $changes[] = 'email';
+
+        $user->name     = $data['name'];
+        $user->email    = $data['email'];
+        $user->phone    = $data['phone'] ?? null;
+        $user->is_admin = $request->boolean('is_admin');
+
+        if (!empty($data['password'])) {
+            $user->password = bcrypt($data['password']);
+            $changes[] = 'password';
+        }
+
+        $user->save();
+
+        ActivityLogger::log('user_updated', 'Updated user ' . $user->name . ' (' . $user->email . ')' . (count($changes) ? ' — changed: ' . implode(', ', $changes) : ''), $user, [
+            'email'    => $user->email,
+            'is_admin' => $user->is_admin,
+            'changed'  => $changes,
+        ]);
+
+        return redirect()->route('admin.users')->with('success', 'Akun ' . $user->name . ' berhasil diperbarui.');
+    }
+
     public function tickets(Request $request)
     {
         $tickets = Ticket::with(['user', 'event', 'category'])

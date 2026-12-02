@@ -75,6 +75,7 @@
                     name="password"
                     type="password"
                     required
+                    minlength="8"
                     autocomplete="new-password"
                     aria-describedby="password-error password-hint"
                     class="form-input w-full @error('password') border-red-400 @enderror"
@@ -89,7 +90,7 @@
                 </button>
             </div>
             <p id="password-hint" class="mt-2 text-xs text-cream/60">
-                Gunakan kata sandi yang memenuhi persyaratan keamanan jika validasi gagal.
+                Minimal 8 karakter. Pastikan kata sandi konfirmasi sama.
             </p>
             @error('password')
                 <p id="password-error" role="alert" class="mt-1 text-sm text-red-300">{{ $message }}</p>
@@ -126,10 +127,14 @@
                 <span class="font-normal text-cream/40">(KTP / SIM / Paspor)</span>
             </label>
             <p class="mt-1 text-xs text-cream/55">Unggah foto dokumen identitasmu. Format: JPG, PNG, WebP, PDF — maks 25 MB.</p>
-            <div class="mt-2 flex items-center gap-3">
+            <div class="mt-2 flex flex-wrap items-center gap-2">
                 <label for="id_proof" class="cursor-pointer rounded-lg border border-cream/25 px-3 py-1.5 text-xs font-medium text-cream/70 hover:border-gold/60 hover:text-gold" style="background:rgba(0,0,0,0.3)">Pilih File</label>
+                <button type="button" id="open-camera-btn" class="rounded-lg border border-gold/40 px-3 py-1.5 text-xs font-medium text-gold hover:border-gold hover:bg-gold/10" style="background:rgba(0,0,0,0.3)">
+                    <span style="margin-right:4px">📷</span> Buka Kamera
+                </button>
                 <span id="id-proof-label" class="text-xs text-cream/45 truncate">Belum ada file</span>
                 <input id="id_proof" name="id_proof" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" class="sr-only" required>
+                <input id="id_proof_camera" type="file" accept="image/*" capture="environment" class="sr-only">
             </div>
             <div id="id-proof-preview" style="display:none" class="mt-3">
                 <img id="id-proof-preview-img" src="" alt="ID preview" class="max-h-48 rounded-xl object-contain">
@@ -189,6 +194,23 @@ const idInput      = document.getElementById('id_proof');
 const idLabel      = document.getElementById('id-proof-label');
 const idPreview    = document.getElementById('id-proof-preview');
 const idPreviewImg = document.getElementById('id-proof-preview-img');
+const cameraInput  = document.getElementById('id_proof_camera');
+
+// Camera button — open rear camera, then transfer file to the real input
+document.getElementById('open-camera-btn').addEventListener('click', function () {
+    cameraInput.value = '';
+    cameraInput.click();
+});
+
+cameraInput.addEventListener('change', function () {
+    if (!this.files || !this.files.length) return;
+    const file = this.files[0];
+    // Transfer to the named input via DataTransfer
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    idInput.files = dt.files;
+    idInput.dispatchEvent(new Event('change'));
+});
 
 idInput.addEventListener('change', function () {
     if (this.files && this.files.length > 0) {

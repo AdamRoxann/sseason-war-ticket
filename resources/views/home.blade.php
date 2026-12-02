@@ -51,8 +51,10 @@
             {{-- Action buttons --}}
             <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:1.75rem">
                 @guest
+                    @if(config('ticketwar.show_entry_buttons'))
                     <a href="{{ route('register') }}" class="landing-button landing-button--primary" style="font-size:1rem;padding:0.85rem 2.25rem">Buat Akun</a>
                     <a href="{{ route('login') }}" class="landing-button landing-button--secondary" style="font-size:1rem;padding:0.85rem 2.25rem">Masuk</a>
+                    @endif
                 @endguest
                 @auth
                     @if($normalSoldOut)

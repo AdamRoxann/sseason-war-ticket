@@ -59,7 +59,7 @@ class BazaarCodeController extends Controller
         }
 
         BazaarCode::insert($generated);
-        ActivityLogger::log('bazaar_codes_generated', "Generated ".count($generated)." bazaar code(s) for "{$data['assigned_name']}"", null, [
+        ActivityLogger::log('bazaar_codes_generated', "Generated ".count($generated)." bazaar code(s) for \"{$data['assigned_name']}\"", null, [
             'quantity'       => count($generated),
             'assigned_name'  => $data['assigned_name'],
             'assigned_email' => $data['assigned_email'] ?? null,
