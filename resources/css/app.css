@@ -32,6 +32,12 @@ body {
     background-attachment: fixed;
 }
 
+@media (max-width: 640px) {
+    body {
+        background-position: left top;
+    }
+}
+
 .form-input {
     width: 100%;
     border: 1px solid rgba(244, 236, 215, .2);
