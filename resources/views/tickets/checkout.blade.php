@@ -30,6 +30,7 @@
 
     <form method="POST" action="{{ route('waiting-room.checkout', $entry) }}" enctype="multipart/form-data" class="mt-8" id="checkout-form">
         @csrf
+
         <fieldset>
             <legend class="text-lg font-semibold">Kategori Tiket</legend>
             <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -46,22 +47,29 @@
                     </label>
                 @endforeach
             </div>
+            @error('ticket_category_id')
+                <p class="mt-4 text-sm text-red-300">{{ $message }}</p>
+            @enderror
         </fieldset>
-
-        @error('ticket_category_id')
-            <p class="mt-4 text-sm text-red-300">{{ $message }}</p>
-        @enderror
 
         <script>
         const registrationType = '{{ $entry->registration_type }}';
         </script>
 
+        {{-- Contoh Resi — above upload, smaller on desktop --}}
+        <div class="mt-6">
+            <p class="text-xs font-semibold text-gold uppercase tracking-widest mb-2">Contoh Resi</p>
+            <style>@media(min-width:640px){#sample-resi{max-width:35%}}</style>
+            <img id="sample-resi" src="/images/sample-resi.png" alt="Contoh Resi TikTok" class="rounded-xl border border-cream/10 object-contain w-full">
+        </div>
+
         <div id="normal-fields">
-        <div class="mt-8 rounded-2xl border border-gold/20 bg-black/20 p-5">
+        <div class="mt-6 rounded-2xl border border-gold/20 bg-black/20 p-5">
             <label class="block text-sm font-semibold" for="proof">Upload Foto / Screenshot Bukti Belanja TikTok <span class="text-gold">*</span></label>
             <p class="mt-1 text-xs text-cream/55">Pastikan Nomor Order tercantum dalam foto/screenshot.</p>
             <p class="mt-1 text-xs text-cream/40">Format foto/gambar (JPG/PNG) atau PDF, maksimal 25 MB.</p>
-            <div class="mt-2 flex items-center gap-3">
+
+            <div class="mt-3 flex items-center gap-3">
                 <label for="proof" class="cursor-pointer rounded-lg border border-cream/25 px-3 py-1.5 text-xs font-medium text-cream/70 hover:border-gold/60 hover:text-gold" style="background:rgba(0,0,0,0.3)">Pilih File</label>
                 <span id="proof-label" class="text-xs text-cream/45 truncate">Belum ada file</span>
                 <input id="proof" name="proof" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" class="sr-only">
