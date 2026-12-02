@@ -4,6 +4,7 @@ use App\Http\Controllers\Controller;
 use App\Models\BazaarCode;
 use App\Models\Event;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -58,6 +59,12 @@ class BazaarCodeController extends Controller
         }
 
         BazaarCode::insert($generated);
+        ActivityLogger::log('bazaar_codes_generated', "Generated ".count($generated)." bazaar code(s) for "{$data['assigned_name']}"", null, [
+            'quantity'       => count($generated),
+            'assigned_name'  => $data['assigned_name'],
+            'assigned_email' => $data['assigned_email'] ?? null,
+            'event_id'       => $event->id,
+        ]);
         return back()->with('success', count($generated).' code(s) generated for '.$data['assigned_name'].'.');
     }
 
@@ -90,6 +97,10 @@ class BazaarCodeController extends Controller
         }
 
         $bazaarCode->update(['user_id' => $user->id]);
+        ActivityLogger::log('bazaar_code_linked', "Linked code {$bazaarCode->code} to {$user->name} ({$user->email})", $bazaarCode, [
+            'code'       => $bazaarCode->code,
+            'user_email' => $user->email,
+        ]);
         return back()->with('success', "Code {$bazaarCode->code} linked to {$user->name}.");
     }
 
@@ -100,6 +111,7 @@ class BazaarCodeController extends Controller
         }
 
         $bazaarCode->update(['user_id' => null]);
+        ActivityLogger::log('bazaar_code_unlinked', "Unlinked code {$bazaarCode->code}", $bazaarCode, ['code' => $bazaarCode->code]);
         return back()->with('success', "Code {$bazaarCode->code} unlinked.");
     }
 
@@ -108,6 +120,7 @@ class BazaarCodeController extends Controller
         if ($bazaarCode->ticket_id) {
             return back()->withErrors(['code' => 'This code has already been used and cannot be deleted.']);
         }
+        ActivityLogger::log('bazaar_code_deleted', "Deleted bazaar code {$bazaarCode->code}", null, ['code' => $bazaarCode->code, 'assigned_name' => $bazaarCode->assigned_name]);
         $bazaarCode->delete();
         return back()->with('success', 'Code deleted.');
     }

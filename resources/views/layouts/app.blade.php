@@ -14,17 +14,18 @@
     <nav class="flex items-center gap-4 text-sm">
         @auth
         @php $navTicket = \App\Models\Ticket::where('user_id', auth()->id())->latest()->first(); @endphp
-        @if($navTicket)
-        <a href="{{ route('tickets.show', $navTicket) }}" class="hover:text-gold" style="white-space: nowrap">Tiket Saya</a>
+        @if(!auth()->user()->is_admin && session('just_checked_out') && request()->routeIs('tickets.show'))
+        <a href="{{ route('home') }}" class="hover:text-gold" style="white-space: nowrap">Kembali ke halaman utama</a>
         @endif
         @if(auth()->user()->is_admin)
             <a href="{{ route('admin.dashboard') }}" class="hover:text-gold">Admin</a>
             <a href="{{ route('admin.events') }}" class="hover:text-gold">Manage Events & Tiers</a>
             <a href="{{ route('admin.scan') }}" class="hover:text-gold">Scan</a>
+            <a href="{{ route('admin.activity-logs') }}" class="hover:text-gold">Logs</a>
             <a href="{{ route('admin.settings') }}" class="hover:text-gold">Settings</a>
         @endif
         <form method="POST" action="{{ route('logout') }}">@csrf<button class="hover:text-gold">Keluar</button></form>
-        @else <a href="{{ route('login') }}" class="hover:text-gold">Masuk</a><a href="{{ route('register') }}" class="rounded-full bg-gold px-4 py-2 font-semibold text-olive" style="white-space: nowrap">Daftar</a> @endauth
+        @else @endauth
     </nav>
 </header>
 <main class="mx-auto max-w-7xl px-6 pb-20">@if(session('success'))<div class="mb-6 rounded-xl border border-gold/40 bg-gold/10 p-4 text-gold">{{ session('success') }}</div>@endif @if(session('info'))<div class="mb-6 rounded-xl border border-sky-400/40 bg-sky-400/10 p-4 text-sky-100">{{ session('info') }}</div>@endif @yield('content')</main>

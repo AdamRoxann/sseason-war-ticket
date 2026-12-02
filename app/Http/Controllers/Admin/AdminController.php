@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Jobs\GenerateTicketQr;
 use App\Mail\TicketRejected;
+use App\Models\ActivityLog;
 use App\Models\Event;
 use App\Models\Setting;
 use App\Models\Ticket;
 use App\Models\TicketCategory;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -65,8 +67,15 @@ class AdminController extends Controller
     {
         abort_unless($ticket->status === 'pending_validation', 422);
 
+        $ticket->load(['user', 'category']);
         $ticket->update(['status' => 'issued']);
         GenerateTicketQr::dispatch($ticket);
+
+        ActivityLogger::log('ticket_validated', "Validated ticket for {$ticket->user?->name} ({$ticket->user?->email}) — {$ticket->category?->name}", $ticket, [
+            'ticket_code' => $ticket->public_code,
+            'user_email'  => $ticket->user?->email,
+            'category'    => $ticket->category?->name,
+        ]);
 
         return back()->with('success', "Ticket {$ticket->public_code} validated. QR code and confirmation email will be sent shortly.");
     }
@@ -75,8 +84,9 @@ class AdminController extends Controller
     {
         abort_unless($ticket->status === 'pending_validation', 422);
 
+        $ticket->load(['user', 'event', 'category']);
+
         DB::transaction(function () use ($ticket) {
-            // Free up the seat so the user can re-enter and claim again.
             DB::table('ticket_categories')
                 ->where('id', $ticket->ticket_category_id)
                 ->where('sold', '>', 0)
@@ -85,14 +95,18 @@ class AdminController extends Controller
             $ticket->update(['status' => 'rejected']);
         });
 
-        // Only send rejection email if there are still tickets available.
+        ActivityLogger::log('ticket_rejected', "Rejected ticket for {$ticket->user?->name} ({$ticket->user?->email}) — {$ticket->category?->name}", $ticket, [
+            'ticket_code' => $ticket->public_code,
+            'user_email'  => $ticket->user?->email,
+            'category'    => $ticket->category?->name,
+        ]);
+
         $event = Event::where('is_active', true)->first();
         $stillAvailable = $event
             ? $event->categories()->where('is_active', true)->whereColumn('sold', '<', 'quota')->exists()
             : false;
 
         if ($stillAvailable) {
-            $ticket->load(['user', 'event', 'category']);
             Mail::to($ticket->user->email)->queue(new TicketRejected($ticket));
         }
 
@@ -137,6 +151,8 @@ class AdminController extends Controller
             Event::where('id', '!=', $event->id)->update(['is_active' => false]);
         }
 
+        ActivityLogger::log('event_created', 'Created event "' . $event->name . '"', $event, ['name' => $event->name, 'is_active' => $event->is_active]);
+
         return redirect()->route('admin.events.edit', $event)->with('success', 'Event created. You can now configure its ticket tiers.');
     }
 
@@ -159,6 +175,8 @@ class AdminController extends Controller
             Event::where('id', '!=', $event->id)->update(['is_active' => false]);
         }
 
+        ActivityLogger::log('event_updated', 'Updated event "' . $event->name . '"', $event, ['name' => $event->name, 'is_active' => $event->is_active]);
+
         return back()->with('success', 'Event settings updated.');
     }
 
@@ -168,6 +186,7 @@ class AdminController extends Controller
             return back()->withErrors(['event' => 'This event has tickets or queue records and cannot be deleted. Deactivate it instead.']);
         }
         if ($event->floor_plan_path) Storage::disk('public')->delete($event->floor_plan_path);
+        ActivityLogger::log('event_deleted', 'Deleted event "' . $event->name . '"', null, ['name' => $event->name, 'event_id' => $event->id]);
         $event->delete();
         return redirect()->route('admin.events')->with('success', 'Event deleted.');
     }
@@ -177,7 +196,13 @@ class AdminController extends Controller
         $data = $this->validateCategory($request, $event);
         $data['is_active'] = $request->boolean('is_active');
         $data['sold'] = 0;
-        $event->categories()->create($data);
+        $category = $event->categories()->create($data);
+        ActivityLogger::log('category_created', 'Created ticket tier "' . $category->name . '" for "' . $event->name . '" (quota: ' . $category->quota . ')', $category, [
+            'event'    => $event->name,
+            'name'     => $category->name,
+            'quota'    => $category->quota,
+            'type'     => $category->batch_type,
+        ]);
         return back()->with('success', 'Ticket tier created.');
     }
 
@@ -191,6 +216,11 @@ class AdminController extends Controller
             return back()->withErrors(['quota' => "Quota cannot be lower than {$category->sold} tickets already sold."])->withInput();
         }
         $category->update($data);
+        ActivityLogger::log('category_updated', 'Updated ticket tier "' . $category->name . '" for "' . $event->name . '" (quota: ' . $category->quota . ')', $category, [
+            'event' => $event->name,
+            'name'  => $category->name,
+            'quota' => $category->quota,
+        ]);
         return back()->with('success', 'Ticket tier updated.');
     }
 
@@ -200,6 +230,7 @@ class AdminController extends Controller
         if ($category->sold > 0 || $category->tickets()->exists()) {
             return back()->withErrors(['category' => 'This tier already has tickets. Deactivate it instead of deleting it.']);
         }
+        ActivityLogger::log('category_deleted', 'Deleted ticket tier "' . $category->name . '" from "' . $event->name . '"', null, ['name' => $category->name, 'event' => $event->name, 'category_id' => $category->id]);
         $category->delete();
         return back()->with('success', 'Ticket tier deleted.');
     }
@@ -228,6 +259,21 @@ class AdminController extends Controller
         ]);
     }
 
+    public function activityLogs(Request $request)
+    {
+        $logs = ActivityLog::with('user')
+            ->when($request->filled('action'), fn ($q) => $q->where('action', $request->input('action')))
+            ->when($request->filled('admin'), fn ($q) => $q->where('user_id', $request->input('admin')))
+            ->latest()
+            ->paginate(50)
+            ->withQueryString();
+
+        $admins = User::where('is_admin', true)->orderBy('name')->get(['id', 'name']);
+        $actions = ActivityLog::distinct()->orderBy('action')->pluck('action');
+
+        return view('admin.activity-logs', compact('logs', 'admins', 'actions'));
+    }
+
     public function settings()
     {
         $settings = [
@@ -243,6 +289,8 @@ class AdminController extends Controller
         ]);
 
         Setting::set('admin_wa_number', $data['admin_wa_number'] ?? null);
+
+        ActivityLogger::log('settings_updated', 'Updated admin settings', null, ['admin_wa_number' => $data['admin_wa_number'] ?? null]);
 
         return back()->with('success', 'Settings saved.');
     }

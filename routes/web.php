@@ -3,12 +3,15 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\LoadTestController;
+use App\Http\Controllers\OcrController;
 use App\Http\Controllers\TicketWarController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\BazaarCodeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [TicketWarController::class, 'home'])->name('home');
+
+Route::post('/ocr/ktp', [OcrController::class, 'extractNik'])->middleware('throttle:10,1')->name('ocr.ktp');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
@@ -63,4 +66,5 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::delete('/bazaar-codes/{bazaarCode}', [BazaarCodeController::class, 'destroy'])->name('bazaar-codes.destroy');
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
     Route::post('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
+    Route::get('/activity-logs', [AdminController::class, 'activityLogs'])->name('activity-logs');
 });

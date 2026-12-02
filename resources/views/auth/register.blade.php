@@ -154,7 +154,13 @@
                 </div>
                 <p id="nik-ocr-hint" class="mt-1 text-xs" style="color:rgba(244,236,215,0.4);min-height:1.2em"></p>
                 @error('nik')
-                    <p class="mt-2 text-sm text-red-300">{{ $message }}</p>
+                    <p class="mt-2 text-sm text-red-300">
+                        @if(str_contains($message, 'taken') || str_contains($message, 'unique'))
+                            NIK ini sudah terdaftar di akun lain. Pastikan NIK yang Anda masukkan benar. Jika ada kendala, hubungi admin.
+                        @else
+                            {{ $message }}
+                        @endif
+                    </p>
                 @enderror
             </div>
         </div>
@@ -297,6 +303,16 @@ document.getElementById('nik').addEventListener('input', function () {
         return m ? m[0] : null;
     }
 
+    async function tryClaudeOcr(file) {
+        const form = new FormData();
+        form.append('image', file);
+        form.append('_token', document.querySelector('meta[name="csrf-token"]').content);
+        const res = await fetch('{{ route('ocr.ktp') }}', { method: 'POST', body: form });
+        if (!res.ok) return null;
+        const json = await res.json();
+        return json.nik || null;
+    }
+
     idInput.addEventListener('change', async function () {
         const file = this.files?.[0];
         if (!file || !file.type.startsWith('image/')) return;
@@ -304,35 +320,46 @@ document.getElementById('nik').addEventListener('input', function () {
         ocrSpinner.style.display = 'inline';
         setHint('Sedang membaca NIK dari KTP…', '#d7bd72');
 
+        let nik = null;
+
+        // Try Claude Vision API first (more accurate for Indonesian KTP)
         try {
-            const [Tesseract, processedBlob] = await Promise.all([
-                loadTesseract(),
-                preprocessImage(file),
-            ]);
-
-            const worker = await Tesseract.createWorker('eng', 1, {
-                workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
-                corePath:   'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core-simd-lstm.wasm.js',
-                langPath:   'https://tessdata.projectnaptha.com/4.0.0_fast',
-            });
-
-            // PSM 11 = sparse text — best for KTP's mixed font sizes and scattered fields
-            await worker.setParameters({ tessedit_pageseg_mode: '11' });
-
-            const { data: { text } } = await worker.recognize(processedBlob);
-            await worker.terminate();
-
-            const nik = extractNIK(text);
-            if (nik) {
-                nikInput.value = nik;
-                setHint('✓ NIK berhasil terbaca otomatis. Periksa kembali sebelum dikirim.', '#4ade80');
-            } else {
-                setHint('NIK tidak terbaca dari foto. Pastikan foto jelas dan coba lagi, atau isi manual.', 'rgba(244,236,215,0.5)');
-            }
+            nik = await tryClaudeOcr(file);
         } catch {
-            setHint('OCR tidak tersedia. Silakan isi NIK secara manual.', 'rgba(244,236,215,0.5)');
-        } finally {
-            ocrSpinner.style.display = 'none';
+            // Claude failed, will try Tesseract below
+        }
+
+        if (!nik) {
+            setHint('Mencoba metode cadangan…', '#d7bd72');
+            try {
+                const [Tesseract, processedBlob] = await Promise.all([
+                    loadTesseract(),
+                    preprocessImage(file),
+                ]);
+
+                const worker = await Tesseract.createWorker('eng', 1, {
+                    workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
+                    corePath:   'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core-simd-lstm.wasm.js',
+                    langPath:   'https://tessdata.projectnaptha.com/4.0.0_fast',
+                });
+
+                await worker.setParameters({ tessedit_pageseg_mode: '11' });
+                const { data: { text } } = await worker.recognize(processedBlob);
+                await worker.terminate();
+
+                nik = extractNIK(text);
+            } catch {
+                // Both failed
+            }
+        }
+
+        ocrSpinner.style.display = 'none';
+
+        if (nik) {
+            nikInput.value = nik;
+            setHint('✓ NIK berhasil terbaca otomatis. Periksa kembali sebelum dikirim.', '#4ade80');
+        } else {
+            setHint('NIK tidak terbaca dari foto. Pastikan foto jelas dan coba lagi, atau isi manual.', 'rgba(244,236,215,0.5)');
         }
     });
 })();
