@@ -71,7 +71,7 @@
                 <p style="margin:0">• Setiap 1 akun / 1 KTP / 1 nomor HP hanya boleh mendaftarkan 1 resi (bukti pembelian) dan hanya berhak mendapatkan maksimal 1 tiket.</p>
 
                 <p style="font-weight:700;color:#d7bd72;margin:1.25rem 0 0.4rem">2. Syarat Bukti Pembelian / Resi TikTok</p>
-                <p style="margin:0 0 0.4rem">• Bukti pembelian wajib berupa screenshot (tangkap layar) asli dari aplikasi TikTok Shop resmi SS Fashion dengan tanggal transaksi mulai <strong style="color:#f4ecd7">27 November 2026</strong> dan seterusnya (transaksi sebelum tanggal 27 November tidak berlaku).</p>
+                <p style="margin:0 0 0.4rem">• Bukti pembelian wajib berupa screenshot (tangkap layar) asli dari aplikasi TikTok Shop resmi SS Fashion dengan tanggal transaksi mulai <strong style="color:#f4ecd7">23 November 2026</strong> dan seterusnya (transaksi sebelum tanggal 23 November tidak berlaku).</p>
                 <p style="margin:0 0 0.4rem">• <strong style="color:#f4ecd7">Wajib Pembayaran Non-COD (Lunas):</strong> Pesanan harus sudah dibayar lunas melalui metode non-COD (transfer bank, virtual account, e-wallet, kartu debit/kredit, dll). Pesanan dengan metode pembayaran COD (Bayar di Tempat) tidak berlaku / tidak dapat didaftarkan.</p>
                 <p style="margin:0 0 0.4rem">• Nomor pesanan (Order ID), metode pembayaran, tanggal pembelian, dan nama produk harus terlihat utuh, jelas, dan tidak buram/terpotong.</p>
                 <p style="margin:0 0 0.4rem">• 1 nomor resi/pesanan hanya bisa digunakan untuk 1 kali pendaftaran (tidak bisa dipakai ulang oleh akun lain).</p>
