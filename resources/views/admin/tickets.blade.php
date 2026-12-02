@@ -63,20 +63,20 @@
                         @endif
                     </td>
                     <td class="p-4">
-                        @if($ticket->id_proof_path)
-                            @php $idExt = strtolower(pathinfo($ticket->id_proof_path, PATHINFO_EXTENSION)); @endphp
+                        @if($ticket->user?->id_proof_path)
+                            @php $idExt = strtolower(pathinfo($ticket->user->id_proof_path, PATHINFO_EXTENSION)); @endphp
                             @if(in_array($idExt, ['jpg','jpeg','png','webp']))
-                                <a href="{{ Storage::disk('public')->url($ticket->id_proof_path) }}" target="_blank">
-                                    <img src="{{ Storage::disk('public')->url($ticket->id_proof_path) }}" alt="ID" class="h-16 w-16 rounded-lg object-cover ring-1 ring-cream/20 hover:ring-gold">
+                                <a href="{{ Storage::disk('public')->url($ticket->user->id_proof_path) }}" target="_blank">
+                                    <img src="{{ Storage::disk('public')->url($ticket->user->id_proof_path) }}" alt="ID" class="h-16 w-16 rounded-lg object-cover ring-1 ring-cream/20 hover:ring-gold">
                                 </a>
                             @else
-                                <a class="text-xs text-gold underline" target="_blank" href="{{ Storage::disk('public')->url($ticket->id_proof_path) }}">View PDF</a>
+                                <a class="text-xs text-gold underline" target="_blank" href="{{ Storage::disk('public')->url($ticket->user->id_proof_path) }}">View PDF</a>
                             @endif
                         @else
                             <span class="text-xs text-cream/30">—</span>
                         @endif
                     </td>
-                    <td class="p-4 font-mono text-xs">{{ $ticket->nik ?? '—' }}</td>
+                    <td class="p-4 font-mono text-xs">{{ $ticket->user?->nik ?? '—' }}</td>
                     <td class="p-4">
                         @php
                             $badgeClass = match($ticket->status) {

@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\Ticket;
 use App\Models\TicketCategory;
 use App\Models\WaitingRoomEntry;
+use App\Services\ActivityLogger;
 use App\Services\WaitingRoomService;
 use App\Jobs\GenerateTicketQr;
 use App\Mail\TicketPendingValidation;
@@ -303,7 +304,7 @@ class TicketWarController extends Controller
         Mail::to($ticket->user->email)->queue(new TicketPendingValidation($ticket->load(['user', 'event', 'category'])));
 
         return redirect()->route('tickets.show', $ticket)
-            ;
+            ->with('just_checked_out', true);
     }
 
     public function scanPage()
@@ -374,6 +375,14 @@ class TicketWarController extends Controller
                 'ticket' => $ticketDetails,
             ], 422);
         }
+
+        ActivityLogger::log('ticket_checked_in', "Checked in {$ticket->user?->name} ({$ticket->category?->name})", $ticket, [
+            'ticket_code'  => $ticket->public_code,
+            'attendee'     => $ticket->user?->name,
+            'user_email'   => $ticket->user?->email,
+            'category'     => $ticket->category?->name,
+            'checked_in_at'=> $ticket->checked_in_at?->toIso8601String(),
+        ]);
 
         return response()->json([
             'result' => 'checked_in',

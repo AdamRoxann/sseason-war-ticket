@@ -10,24 +10,24 @@
         <div style="flex:1;min-width:280px;order:1">
 
             <p style="font-size:0.7rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:#d7bd72;margin:0 0 1rem">
-                Sheila Saukia · Fashion Show · Jakarta
+                Sheila Saukia · Bazaar · Fashion Show
             </p>
 
             @auth
             <h1 style="font-family:Georgia,'Times New Roman',serif;font-size:clamp(1.1rem,2.5vw,1.75rem);font-weight:500;line-height:1.15;letter-spacing:-.02em;margin:0 0 0.3rem">
                 <span style="color:#e3cb8b">Selamat datang di</span><br>
-                <span style="color:#f4ecd7">SS Fashion Show 2026</span>
+                <span style="color:#f4ecd7">{{ $event?->name ?? 'A SSeason to Bloom' }}</span>
             </h1>
             <p style="font-family:Georgia,'Times New Roman',serif;font-size:clamp(0.85rem,1.8vw,1.1rem);font-weight:500;font-style:italic;color:#e3cb8b;margin:0 0 1.5rem;line-height:1.2">
-                {{ $event?->name ?? 'A SSeason to Bloom' }}
+                SS Fashion Show 2026
             </p>
             @else
             <h1 style="font-family:Georgia,'Times New Roman',serif;font-size:clamp(1.7rem,4.5vw,3rem);font-weight:500;line-height:1.1;letter-spacing:-.03em;margin:0 0 0.4rem">
                 <span style="color:#e3cb8b">Selamat datang di</span><br>
-                <span style="color:#f4ecd7">SS Fashion Show 2026</span>
+                <span style="color:#f4ecd7">{{ $event?->name ?? 'A SSeason to Bloom' }}</span>
             </h1>
             <p style="font-family:Georgia,'Times New Roman',serif;font-size:clamp(1rem,2.8vw,1.75rem);font-weight:500;font-style:italic;color:#e3cb8b;margin:0 0 1.75rem;line-height:1.2">
-                {{ $event?->name ?? 'A SSeason to Bloom' }}
+                SS Fashion Show 2026
             </p>
             @endauth
 
@@ -39,10 +39,10 @@
                         Anda belum menukarkan struk pembelanjaan Anda.
                     </p>
                     <p style="margin:0 0 1rem;font-size:0.82rem;color:rgba(244,236,215,0.5)">
-                        (Struk pembelanjaan TikTok dari tanggal 23 November)
+                        (Struk pembelanjaan TikTok dari tanggal 23 November 2026)
                     </p>
                     <p style="margin:0;font-size:0.88rem;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#d7bd72">
-                        Klik di sini untuk mendapatkan tiket SS Fashion Show 2026
+                        Klik tombol ikuti ticket war dibawah ini  untuk mendapatkan tiket SS Fashion Show 2026
                     </p>
                 </div>
                 @endif

@@ -59,7 +59,7 @@
                     <p style="font-size:0.7rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:#d7bd72;margin:0 0 0.4rem">SS Fashion Show 2026</p>
                     <h2 style="margin:0;font-size:1.25rem;font-weight:700;color:#f4ecd7">Syarat & Ketentuan War Tiket</h2>
                 </div>
-                <a href="{{ route('home') }}" style="display:flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:9999px;background:rgba(255,255,255,0.07);color:rgba(244,236,215,0.6);font-size:1.1rem;line-height:1;text-decoration:none;flex-shrink:0;margin-top:0.1rem" aria-label="Tutup">&times;</a>
+                <button onclick="document.getElementById('tnc-modal').style.display='none'" style="display:flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:9999px;background:rgba(255,255,255,0.07);color:rgba(244,236,215,0.6);font-size:1.1rem;line-height:1;text-decoration:none;flex-shrink:0;margin-top:0.1rem;border:none;cursor:pointer" aria-label="Tutup">&times;</button>
             </div>
 
             {{-- Scrollable body --}}
@@ -100,7 +100,7 @@
             <div style="padding:1.25rem 1.75rem;border-top:1px solid rgba(255,255,255,0.08)">
                 <p id="tnc-scroll-hint" style="font-size:0.75rem;text-align:center;color:rgba(244,236,215,0.4);margin:0 0 1rem">↓ Scroll ke bawah untuk membaca seluruh syarat & ketentuan</p>
 
-                <label style="display:flex;align-items:flex-start;gap:0.75rem;cursor:pointer;margin-bottom:1rem">
+                <label id="tnc-agree-label" style="display:none;align-items:flex-start;gap:0.75rem;cursor:pointer;margin-bottom:1rem">
                     <input type="checkbox" id="tnc-agree" style="margin-top:0.2rem;width:1rem;height:1rem;accent-color:#d7bd72;cursor:pointer;flex-shrink:0" disabled>
                     <span style="font-size:0.8rem;line-height:1.6;color:rgba(244,236,215,0.75)">
                         Saya sudah membaca dan setuju dengan Syarat &amp; Ketentuan di atas
@@ -170,8 +170,10 @@ function checkTncScroll() {
     const scrolled = body.scrollTop + body.clientHeight >= body.scrollHeight - 10;
     if (scrolled) {
         const checkbox = document.getElementById('tnc-agree');
+        const label = document.getElementById('tnc-agree-label');
         const hint = document.getElementById('tnc-scroll-hint');
         checkbox.disabled = false;
+        label.style.display = 'flex';
         hint.style.display = 'none';
     }
 }

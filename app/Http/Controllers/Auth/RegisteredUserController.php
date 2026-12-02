@@ -26,7 +26,7 @@ class RegisteredUserController extends Controller
             'phone'    => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'id_proof' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:25600'],
-            'nik'      => ['required', 'digits:16'],
+            'nik'      => ['required', 'digits:16', 'unique:users,nik'],
         ]);
 
         $data['id_proof_path'] = $request->file('id_proof')->store('user-id-proofs', 'public');

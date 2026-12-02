@@ -15,6 +15,16 @@
                     <div class="border-t border-olive/15 mb-6"></div>
                 @endif
 
+                @if(session('just_checked_out'))
+                <div class="rounded-2xl border border-amber-400/20 bg-amber-50/60 px-5 py-4">
+                    <p class="font-semibold text-amber-700">Pendaftaran tiket Anda berhasil dikirim!</p>
+                    <p class="mt-3 text-xs leading-relaxed text-amber-600">Tim kami akan mengecek bukti pembelian Anda maksimal dalam waktu 1x24 jam.</p>
+                </div>
+                <div class="mt-4 rounded-2xl border border-amber-400/20 bg-amber-50/60 px-5 py-4">
+                    <p class="font-semibold text-amber-700">Sedang Dalam Proses Pengecekan</p>
+                    <p class="mt-2 text-xs leading-relaxed text-amber-600">Bukti pembelian Anda sudah kami terima. Pengecekan oleh admin membutuhkan waktu maksimal 1x24 jam. Hasil pengecekan dan kode QR tiket akan muncul di halaman website ini serta dikirimkan ke email yang Anda daftarkan.</p>
+                </div>
+                @else
                 <div class="rounded-2xl border border-amber-400/20 bg-amber-50/60 px-5 py-4">
                     <p class="font-semibold text-amber-700">Pendaftaran Tiket Anda Sudah Kami Terima!</p>
                     <p class="mt-3 text-xs leading-relaxed text-amber-600">Terima kasih, bukti pembelian Anda sudah masuk ke sistem kami dan sedang dalam proses pengecekan (maksimal 1x24 jam). Anda tidak perlu mendaftar ulang. Silakan cek halaman ini atau email Anda secara berkala untuk melihat tiket QR Anda.</p>
@@ -23,11 +33,12 @@
                     <p class="mt-3 text-xs text-amber-600">Jika ada pertanyaan, silakan hubungi Admin WhatsApp kami di <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $wa) }}" class="font-semibold text-amber-700">{{ $wa }}</a>.</p>
                     @endif
                 </div>
+                @endif
                 <div class="mt-4 rounded-xl border border-olive/15 px-4 py-3 text-center">
                     <p class="text-xs text-olive/50 uppercase tracking-widest">Nomor Tiket Pendaftaran Anda</p>
                     <p class="mt-1 font-mono text-xs break-all text-olive/70">{{ $ticket->public_code }}</p>
                     @if($ticket->category)
-                    <p class="mt-2 text-xs font-semibold text-olive/60 uppercase tracking-wider">{{ $ticket->category->name }}</p>
+                    <p class="mt-2 text-xs text-olive/50">Kategori Tiket: <span class="font-semibold text-olive/70 uppercase">{{ $ticket->category->name }}</span></p>
                     @endif
                 </div>
                 <p class="mt-3 text-center text-xs text-olive/50">{{ auth()->user()->name }}</p>
@@ -62,21 +73,13 @@
                 <div class="my-6 border-t border-olive/15"></div>
 
                 <p class="text-sm font-bold text-olive mb-3">Jadwal Tukar Gelang</p>
+                <ul class="text-sm text-olive/70 leading-relaxed space-y-1 mb-3">
+                    <li class="flex gap-2"><span class="flex-shrink-0">•</span><span><strong>Senin, 7 Desember 2026:</strong> Jam 10.00 – 22.00 WIB</span></li>
+                    <li class="flex gap-2"><span class="flex-shrink-0">•</span><span><strong>Selasa, 8 Desember 2026:</strong> Jam 08.00 – 10.00 WIB <span class="text-red-600 font-semibold">(Lewat jam 10.00 pagi, QR hangus)</span></span></li>
+                </ul>
                 <p class="text-sm text-olive/70 mb-1">Lokasi: Tennis Indoor Senayan</p>
 
-                {{-- Google Maps iframe --}}
-                <div class="my-3 overflow-hidden rounded-xl" style="aspect-ratio:4/3">
-                    <iframe
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.336612946618!2d106.79787937460407!3d-6.219266060912461!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f14b5e389f4f%3A0x5bfd802500992d10!2sTennis%20Indoor%20Stadium%20Senayan!5e0!3m2!1sid!2sid!4v1796088692812!5m2!1sid!2sid"
-                        width="100%" height="100%" style="border:0;display:block" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin">
-                    </iframe>
-                </div>
-                <a href="https://maps.app.goo.gl/Tennis-Indoor-Senayan" target="_blank" class="block text-center text-xs font-semibold text-olive/60 underline mb-4">Lihat Lokasi Bazaar di Google Maps</a>
-
-                <ul class="text-sm text-olive/75 leading-relaxed space-y-1 mb-4">
-                    <li>• <strong>Senin, 7 Desember 2026:</strong> Jam 10.00 – 22.00 WIB</li>
-                    <li>• <strong>Selasa, 8 Desember 2026:</strong> Jam 08.00 – 10.00 WIB <span class="text-red-600 font-semibold">(Lewat jam 10.00 pagi, QR hangus)</span></li>
-                </ul>
+                <a href="https://maps.app.goo.gl/nTxMvWkCQujR7Bu26" target="_blank" class="block text-left text-xs font-semibold text-olive/60 underline mb-4">Lihat Lokasi Bazaar di Google Maps</a>
 
                 <div class="rounded-2xl border border-olive/15 bg-olive/5 px-4 py-4 text-sm text-olive/75 leading-relaxed">
                     <p class="font-bold text-olive mb-1">A SSeason to Bloom</p>
@@ -86,6 +89,15 @@
                 </div>
 
                 <div class="my-6 border-t border-olive/15"></div>
+
+                {{-- Himbauan --}}
+                <div class="rounded-2xl border border-amber-400/20 bg-amber-50/60 px-5 py-4 mb-6">
+                    <p class="text-xs font-bold uppercase tracking-widest text-amber-700 mb-3">Himbauan</p>
+                    <ul class="space-y-2 text-sm text-amber-700 leading-relaxed">
+                        <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Mengingat keterbatasan area parkir di kawasan GBK, kami menyarankan para tamu untuk menggunakan transportasi umum, ojek online, atau taksi demi kenyamanan perjalanan menuju lokasi acara.</span></li>
+                        <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Untuk memastikan perangkat Anda tetap dapat digunakan selama acara berlangsung, kami menyarankan untuk membawa <strong>powerbank</strong> sebagai sumber daya cadangan.</span></li>
+                    </ul>
+                </div>
 
                 {{-- Syarat & Ketentuan --}}
                 <p class="text-xs font-bold uppercase tracking-widest text-olive mb-4">Syarat, Ketentuan &amp; Tata Tertib Peserta Acara — A SSeason to Bloom</p>
@@ -104,9 +116,7 @@
                     <div class="rounded-2xl border border-olive/20 bg-cream/5 px-4 py-3">
                         <p class="text-xs font-bold text-olive mb-2">2. Jadwal &amp; Aturan Penukaran Gelang (Tanpa KTP)</p>
                         <ul class="space-y-1.5 text-sm text-olive/80 leading-relaxed">
-                            <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Peserta wajib menukarkan Kode QR menjadi gelang masuk di Tennis Indoor Senayan sesuai jadwal berikut:</span></li>
-                            <li class="flex gap-2 pl-4"><span class="flex-shrink-0">◦</span><span><strong>Senin, 7 Desember 2026:</strong> Jam 10.00 – 22.00 WIB</span></li>
-                            <li class="flex gap-2 pl-4"><span class="flex-shrink-0">◦</span><span><strong>Selasa, 8 Desember 2026:</strong> Jam 08.00 – 10.00 WIB <span class="text-red-600 font-semibold">(Lewat jam 10.00 pagi, Kode QR otomatis hangus dan tidak bisa ditukar lagi).</span></span></li>
+                            <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Peserta wajib menukarkan Kode QR menjadi gelang masuk di Tennis Indoor Senayan sesuai jadwal di atas.</span></li>
                             <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Saat penukaran, peserta tidak perlu membawa KTP, cukup menunjukkan Kode QR asli langsung dari website SS Fashion atau email (foto/screenshot tidak berlaku).</span></li>
                             <li class="flex gap-2"><span class="flex-shrink-0">•</span><span>Penyelenggara berhak menolak penukaran apabila Kode QR tidak valid atau sudah pernah dipakai/di-scan sebelumnya oleh orang lain.</span></li>
                         </ul>

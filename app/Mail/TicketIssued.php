@@ -43,7 +43,7 @@ class TicketIssued extends Mailable implements ShouldQueue
             ->setOption('isHtml5ParserEnabled', true)
             ->setOption('chroot', public_path());
 
-        $filename = 'tiket-' . str($ticket->public_code)->substr(0, 8) . '.pdf';
+        $filename = 'tiket-a-sseason-to-bloom-2026.pdf';
 
         return [
             Attachment::fromData(fn () => $pdf->output(), $filename)

@@ -86,9 +86,14 @@
                                 </tr>
                             </table>
 
-                            <p style="margin:0 0 20px;font-size:12px;line-height:1.65;color:rgba(244,236,215,0.65)">
-                                QR Code tiket Anda tersedia di halaman tiket. Silakan unduh PDF tiket melalui tombol di bawah untuk mendapatkan QR Code Anda.
-                            </p>
+                            <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:20px;background:rgba(215,189,114,0.12);border:1px solid rgba(215,189,114,0.4);border-radius:10px">
+                                <tr>
+                                    <td style="padding:14px 16px;text-align:center">
+                                        <p style="margin:0;font-size:15px;font-weight:700;color:#d7bd72;line-height:1.5">📎 PDF tiket sudah terlampir di email ini.</p>
+                                        <p style="margin:6px 0 0;font-size:13px;color:rgba(244,236,215,0.8)">Harap unduh dan simpan PDF tiket Anda. QR Code untuk penukaran gelang tersedia di dalam PDF tersebut.</p>
+                                    </td>
+                                </tr>
+                            </table>
 
                             {{-- Schedule --}}
                             <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:20px">
@@ -110,67 +115,13 @@
                                 </tr>
                             </table>
 
-                            {{-- Divider --}}
-                            <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:16px">
-                                <tr><td style="border-top:1px solid rgba(255,255,255,0.08);font-size:0;line-height:0">&nbsp;</td></tr>
-                            </table>
-
-                            {{-- TnC heading --}}
-                            <p style="margin:0 0 12px;font-size:10px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#d7bd72">Syarat, Ketentuan &amp; Tata Tertib Peserta Acara</p>
-
-                            {{-- Section 1 --}}
-                            <p style="margin:0 0 4px;font-size:11px;font-weight:700;color:#d7bd72">1. Keaslian Tiket &amp; Ketentuan Anti-Calo</p>
-                            <p style="margin:0 0 3px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">• Tiket resmi hanya diterbitkan melalui website resmi SS Fashion dan email peserta yang sudah lolos pengecekan.</p>
-                            <p style="margin:0 0 3px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">• 1 Kode QR hanya berlaku untuk 1 orang dan 1 kali penukaran gelang.</p>
-                            <p style="margin:0 0 14px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">• Tiket ini 100% GRATIS dan tidak diperjualbelikan. Penyelenggara tidak bertanggung jawab atas penipuan akibat transaksi di luar kanal resmi.</p>
-
-                            {{-- Section 2 --}}
-                            <p style="margin:0 0 4px;font-size:11px;font-weight:700;color:#d7bd72">2. Jadwal &amp; Aturan Penukaran Gelang</p>
-                            <p style="margin:0 0 3px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">• Peserta wajib menukarkan Kode QR menjadi gelang masuk di Tennis Indoor Senayan sesuai jadwal di atas.</p>
-                            <p style="margin:0 0 3px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">• Saat penukaran cukup tunjukkan Kode QR asli dari website atau email (foto/screenshot tidak berlaku).</p>
-                            <p style="margin:0 0 14px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">• Penyelenggara berhak menolak penukaran apabila Kode QR tidak valid atau sudah pernah di-scan.</p>
-
-                            {{-- Section 3 --}}
-                            <p style="margin:0 0 4px;font-size:11px;font-weight:700;color:#d7bd72">3. Aturan Masuk Ruangan &amp; Pemakaian Gelang</p>
-                            <p style="margin:0 0 3px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">• Pintu masuk venue dibuka pukul 13.00–14.00 WIB. Setelah 14.00 WIB akses ditutup.</p>
-                            <p style="margin:0 0 3px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">• Wajib memakai gelang selama acara berlangsung.</p>
-                            <p style="margin:0 0 3px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">• Dilarang keluar-masuk ruangan setelah acara dimulai.</p>
-                            <p style="margin:0 0 14px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">• Posisi tempat duduk ditentukan oleh panitia pada hari H.</p>
-
-                            {{-- Section 4 --}}
-                            <p style="margin:0 0 4px;font-size:11px;font-weight:700;color:#d7bd72">4. Ketentuan Usia Anak</p>
-                            <p style="margin:0 0 3px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">• Anak di bawah 3 tahun tidak diperkenankan masuk ke dalam area acara.</p>
-                            <p style="margin:0 0 14px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">• Anak usia 3 tahun ke atas wajib memiliki tiket sendiri dan didampingi orang tua/wali.</p>
-
-                            {{-- Section 5 --}}
-                            <p style="margin:0 0 4px;font-size:11px;font-weight:700;color:#f87171">5. Barang Bawaan &amp; Hal yang Dilarang</p>
-                            <p style="margin:0 0 3px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">✕ Membawa/mengonsumsi makanan atau minuman dari luar ke area acara.</p>
-                            <p style="margin:0 0 3px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">✕ Merokok termasuk rokok elektrik (Vape, IQOS, Pod, dll) di seluruh area acara.</p>
-                            <p style="margin:0 0 3px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">✕ Membawa benda tajam/berbahaya, narkoba, minuman beralkohol, atau bahan peledak.</p>
-                            <p style="margin:0 0 3px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">✕ Membawa kamera profesional (DSLR/Mirrorless berlensa panjang), tripod, atau tongsis.</p>
-                            <p style="margin:0 0 14px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">✕ Membawa hewan peliharaan ke dalam lokasi acara.</p>
-
-                            {{-- Section 6 --}}
-                            <p style="margin:0 0 4px;font-size:11px;font-weight:700;color:#d7bd72">6. Wewenang Penyelenggara &amp; Force Majeure</p>
-                            <p style="margin:0 0 3px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">• Penyelenggara berhak menolak/mengeluarkan peserta yang melanggar ketentuan.</p>
-                            <p style="margin:0 0 3px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">• Dalam keadaan darurat (Force Majeure), penyelenggara berhak membatalkan atau mengubah jadwal acara.</p>
-                            <p style="margin:0 0 24px;font-size:12px;line-height:1.6;color:rgba(244,236,215,0.75)">• Penyelenggara berhak mengubah syarat &amp; ketentuan sewaktu-waktu demi kelancaran acara.</p>
-
-                            {{-- CTA Buttons --}}
+                            {{-- CTA Button --}}
                             <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px">
-                                <tr>
-                                    <td align="center" style="padding-bottom:10px">
-                                        <a href="{{ route('tickets.show', $ticket) }}"
-                                           style="display:inline-block;padding:0.75rem 2rem;border-radius:9999px;background:#d7bd72;color:#29291b;font-weight:700;font-size:0.875rem;text-decoration:none">
-                                            Buka Tiket &amp; QR Code
-                                        </a>
-                                    </td>
-                                </tr>
                                 <tr>
                                     <td align="center">
                                         <a href="{{ route('tickets.show', $ticket) }}"
-                                           style="display:inline-block;padding:0.6rem 1.75rem;border-radius:9999px;border:1px solid rgba(215,189,114,0.4);color:#d7bd72;font-weight:600;font-size:0.8rem;text-decoration:none">
-                                            Unduh PDF Tiket
+                                           style="display:inline-block;padding:0.75rem 2rem;border-radius:9999px;background:#d7bd72;color:#29291b;font-weight:700;font-size:0.875rem;text-decoration:none">
+                                            Buka Tiket &amp; QR Code
                                         </a>
                                     </td>
                                 </tr>
