@@ -322,6 +322,15 @@ class AdminController extends Controller
         ]);
     }
 
+    public function queueStats()
+    {
+        return response()->json([
+            'waiting'  => DB::table('waiting_room_entries')->where('status', 'waiting')->count(),
+            'admitted' => DB::table('waiting_room_entries')->where('status', 'admitted')->where('expires_at', '>', now())->count(),
+            'total'    => DB::table('waiting_room_entries')->whereIn('status', ['waiting', 'admitted'])->count(),
+        ]);
+    }
+
     public function activityLogs(Request $request)
     {
         $logs = ActivityLog::with('user')

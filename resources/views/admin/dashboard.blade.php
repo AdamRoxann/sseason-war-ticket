@@ -3,6 +3,32 @@
 <div class="py-10">
     <p class="text-xs uppercase tracking-[.3em] text-gold">Event operations</p>
     <h1 class="mt-3 font-display text-5xl">Admin dashboard</h1>
+    {{-- Live waiting room counter --}}
+    <div class="mt-6 rounded-2xl border border-gold/30 p-5" style="background:rgba(0,0,0,0.55)">
+        <div class="flex items-center justify-between gap-4 flex-wrap">
+            <div>
+                <p class="text-xs uppercase tracking-widest text-gold mb-1">Live — Waiting Room</p>
+                <div class="flex items-end gap-6 mt-2">
+                    <div>
+                        <p class="text-xs text-cream/50">Dalam Antrian</p>
+                        <p id="wr-waiting" class="font-display text-4xl text-cream">—</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-cream/50">Sedang Checkout</p>
+                        <p id="wr-admitted" class="font-display text-4xl text-gold">—</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-cream/50">Total Aktif</p>
+                        <p id="wr-total" class="font-display text-4xl text-cream">—</p>
+                    </div>
+                </div>
+            </div>
+            <div class="text-right">
+                <span id="wr-status" class="text-xs text-cream/30">Memuat…</span>
+            </div>
+        </div>
+    </div>
+
     <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         @foreach(['Registered users' => $stats['users'], 'Tickets issued' => $stats['tickets'], 'Awaiting check-in' => $stats['issued'], 'Checked in' => $stats['checked_in']] as $label => $value)
             <div class="rounded-2xl border border-gold/20 p-6" style="background:rgba(0,0,0,0.55)"><p class="text-sm text-cream/55">{{ $label }}</p><p class="mt-2 font-display text-4xl text-gold">{{ number_format($value) }}</p></div>
@@ -21,4 +47,26 @@
         <tbody>@forelse($recentTickets as $ticket)<tr class="border-t border-cream/10"><td class="p-4">{{ $ticket->user?->name }}</td><td class="p-4">{{ $ticket->category?->name }}</td><td class="p-4 font-mono text-xs">{{ $ticket->public_code }}</td><td class="p-4">{{ str_replace('_',' ',$ticket->status) }}</td></tr>@empty<tr><td colspan="4" class="p-4 text-cream/50">No tickets issued yet.</td></tr>@endforelse</tbody></table>
     </div>
 </div>
+
+<script>
+(function () {
+    const url = '{{ route('admin.queue-stats') }}';
+    function fmt(n) { return n.toLocaleString('id-ID'); }
+    function update() {
+        fetch(url)
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('wr-waiting').textContent  = fmt(data.waiting);
+                document.getElementById('wr-admitted').textContent = fmt(data.admitted);
+                document.getElementById('wr-total').textContent    = fmt(data.total);
+                document.getElementById('wr-status').textContent   = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID');
+            })
+            .catch(() => {
+                document.getElementById('wr-status').textContent = 'Gagal memuat';
+            });
+    }
+    update();
+    setInterval(update, 15000);
+})();
+</script>
 @endsection

@@ -13,7 +13,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::PtsKatGTzDoov7Mh',
+            '_route' => 'generated::BgO7w4DqTbDHuqbt',
           ),
           1 => NULL,
           2 => 
@@ -89,7 +89,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::ln1b2Bvjlx9yBmh0',
+            '_route' => 'generated::UoXTSebuSTaXZzNk',
           ),
           1 => NULL,
           2 => 
@@ -125,7 +125,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::8aS94Te8ilO2GdEH',
+            '_route' => 'generated::c9NiRjEfG8lNcjz0',
           ),
           1 => NULL,
           2 => 
@@ -573,13 +573,33 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
+      '/admin/queue-stats' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'admin.queue-stats',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
       '/broadcasting/auth' => 
       array (
         0 => 
         array (
           0 => 
           array (
-            '_route' => 'generated::gQYJ6xYDBuxIQwF1',
+            '_route' => 'generated::ueiYMVKIhCJ6BN4h',
           ),
           1 => NULL,
           2 => 
@@ -1075,7 +1095,7 @@ app('router')->setCompiledRoutes(
   ),
   'attributes' => 
   array (
-    'generated::PtsKatGTzDoov7Mh' => 
+    'generated::BgO7w4DqTbDHuqbt' => 
     array (
       'methods' => 
       array (
@@ -1104,7 +1124,7 @@ app('router')->setCompiledRoutes(
                         \'exception\' => $exception,
                     ]), status: $exception ? 500 : 200);
                 }";s:5:"scope";s:54:"Illuminate\\Foundation\\Configuration\\ApplicationBuilder";s:4:"this";N;s:4:"self";s:32:"00000000000003230000000000000000";}}',
-        'as' => 'generated::PtsKatGTzDoov7Mh',
+        'as' => 'generated::BgO7w4DqTbDHuqbt',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1232,7 +1252,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::ln1b2Bvjlx9yBmh0' => 
+    'generated::UoXTSebuSTaXZzNk' => 
     array (
       'methods' => 
       array (
@@ -1254,7 +1274,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::ln1b2Bvjlx9yBmh0',
+        'as' => 'generated::UoXTSebuSTaXZzNk',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1308,7 +1328,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::8aS94Te8ilO2GdEH' => 
+    'generated::c9NiRjEfG8lNcjz0' => 
     array (
       'methods' => 
       array (
@@ -1330,7 +1350,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::8aS94Te8ilO2GdEH',
+        'as' => 'generated::c9NiRjEfG8lNcjz0',
       ),
       'fallback' => false,
       'defaults' => 
@@ -2952,7 +2972,46 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::gQYJ6xYDBuxIQwF1' => 
+    'admin.queue-stats' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'admin/queue-stats',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Admin\\AdminController@queueStats',
+        'controller' => 'App\\Http\\Controllers\\Admin\\AdminController@queueStats',
+        'as' => 'admin.queue-stats',
+        'namespace' => NULL,
+        'prefix' => '/admin',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'generated::ueiYMVKIhCJ6BN4h' => 
     array (
       'methods' => 
       array (
@@ -2979,7 +3038,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 'Illuminate\\Foundation\\Http\\Middleware\\VerifyCsrfToken',
         ),
-        'as' => 'generated::gQYJ6xYDBuxIQwF1',
+        'as' => 'generated::ueiYMVKIhCJ6BN4h',
       ),
       'fallback' => false,
       'defaults' => 
@@ -3011,7 +3070,7 @@ app('router')->setCompiledRoutes(
                         $config,
                         $isProduction
                     ))($request, $path);
-                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"000000000000035c0000000000000000";}}',
+                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"000000000000035d0000000000000000";}}',
         'as' => 'storage.local',
       ),
       'fallback' => false,
@@ -3044,7 +3103,7 @@ app('router')->setCompiledRoutes(
                         $config,
                         $isProduction
                     ))($request, $path);
-                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"000000000000035e0000000000000000";}}',
+                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"000000000000035f0000000000000000";}}',
         'as' => 'storage.local.upload',
       ),
       'fallback' => false,
