@@ -57,6 +57,23 @@
         </form>
     </div>
 
+    @if($user->id_proof_path || $user->nik)
+    <div class="mt-6 rounded-2xl border border-cream/10 p-5" style="background:rgba(0,0,0,0.3)">
+        <p class="text-xs uppercase tracking-widest text-cream/40 mb-3">Dokumen Identitas</p>
+        @if($user->nik)
+            <p class="text-sm text-cream/70 mb-3">NIK: <span class="font-mono text-cream">{{ $user->nik }}</span></p>
+        @endif
+        @if($user->id_proof_path)
+            @php $ext = pathinfo($user->id_proof_path, PATHINFO_EXTENSION); @endphp
+            @if(in_array(strtolower($ext), ['jpg','jpeg','png','webp']))
+                <img src="{{ Storage::disk('public')->url($user->id_proof_path) }}" alt="KTP {{ $user->name }}" class="max-w-full rounded-xl border border-cream/10">
+            @else
+                <a href="{{ Storage::disk('public')->url($user->id_proof_path) }}" target="_blank" class="inline-block rounded-lg border border-gold/40 px-4 py-2 text-sm text-gold hover:bg-gold/10">Buka Dokumen (PDF)</a>
+            @endif
+        @endif
+    </div>
+    @endif
+
     <div class="mt-4 text-xs text-cream/40">
         User ID: {{ $user->id }} &middot; Bergabung: {{ $user->created_at->format('d M Y, H:i') }}
     </div>
