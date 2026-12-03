@@ -42,9 +42,18 @@ class AdminController extends Controller
                 $term = $request->string('q')->toString();
                 $query->where(fn ($q) => $q->where('name', 'like', "%{$term}%")
                     ->orWhere('email', 'like', "%{$term}%")
-                    ->orWhere('phone', 'like', "%{$term}%"));
+                    ->orWhere('phone', 'like', "%{$term}%")
+                    ->orWhere('nik', 'like', "%{$term}%"));
             })
-            ->latest()->paginate(25)->withQueryString();
+            ->when($request->filled('status'), function ($query) use ($request) {
+                $status = $request->input('status');
+                if ($status === 'none') {
+                    $query->whereNull('ktp_status');
+                } else {
+                    $query->where('ktp_status', $status);
+                }
+            })
+            ->orderBy('is_admin', 'asc')->latest()->paginate(25)->withQueryString();
 
         return view('admin.users', compact('users'));
     }
@@ -72,9 +81,36 @@ class AdminController extends Controller
         return back()->with('success', 'Akun ' . ($user->is_admin ? 'admin' : 'user') . ' untuk ' . $user->name . ' berhasil dibuat.');
     }
 
+    public function updateKtpStatus(Request $request, User $user)
+    {
+        $data = $request->validate(['status' => ['required', 'in:verified,adjusted,unverified']]);
+        $user->update(['ktp_status' => $data['status']]);
+        ActivityLogger::log('ktp_status_updated', "KTP status for {$user->name} ({$user->email}) set to {$data['status']}", $user, ['status' => $data['status']]);
+        return response()->json(['success' => true, 'status' => $data['status']]);
+    }
+
     public function editUser(User $user)
     {
         return view('admin.users.edit', compact('user'));
+    }
+
+    public function destroyUser(User $user)
+    {
+        abort_unless(auth()->user()->email === 'admin@admin.com', 403);
+        abort_if($user->email === 'admin@admin.com', 403);
+
+        if ($user->id_proof_path) {
+            Storage::disk('public')->delete($user->id_proof_path);
+        }
+
+        ActivityLogger::log('user_deleted', 'Deleted user ' . $user->name . ' (' . $user->email . ')', null, [
+            'email'    => $user->email,
+            'is_admin' => $user->is_admin,
+        ]);
+
+        $user->delete();
+
+        return redirect()->route('admin.users')->with('success', 'Akun ' . $user->name . ' berhasil dihapus.');
     }
 
     public function updateUser(Request $request, User $user)
@@ -83,18 +119,27 @@ class AdminController extends Controller
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'phone'    => ['nullable', 'string', 'max:30'],
+            'nik'      => ['nullable', 'digits:16', Rule::unique('users')->ignore($user->id)],
             'is_admin' => ['nullable', 'boolean'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
         $changes = [];
-        if ($user->name !== $data['name']) $changes[] = 'name';
+        $nameChanged = $user->name !== $data['name'];
+        if ($nameChanged) $changes[] = 'name';
         if ($user->email !== $data['email']) $changes[] = 'email';
+        $nikChanged = $user->nik !== ($data['nik'] ?? null);
+        if ($nikChanged) $changes[] = 'nik';
 
         $user->name     = $data['name'];
         $user->email    = $data['email'];
         $user->phone    = $data['phone'] ?? null;
+        $user->nik      = $data['nik'] ?? null;
         $user->is_admin = $request->boolean('is_admin');
+
+        if ($nikChanged || $nameChanged) {
+            $user->ktp_status = 'adjusted';
+        }
 
         if (!empty($data['password'])) {
             $user->password = bcrypt($data['password']);

@@ -13,7 +13,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::a9tQy4K7tcwW2Fux',
+            '_route' => 'generated::nHsfKh6kFW1D8y8Y',
           ),
           1 => NULL,
           2 => 
@@ -89,7 +89,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::UFv46tRudbQ0ZugO',
+            '_route' => 'generated::kDgsoyPQnuxKaoUR',
           ),
           1 => NULL,
           2 => 
@@ -125,7 +125,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::HUnC4EfMkAdVG1Ft',
+            '_route' => 'generated::CBUYtXTR83PgQwFC',
           ),
           1 => NULL,
           2 => 
@@ -303,6 +303,25 @@ app('router')->setCompiledRoutes(
           array (
             'GET' => 0,
             'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/ktp/reupload' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'ktp.reupload',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
           ),
           3 => NULL,
           4 => false,
@@ -599,7 +618,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::aIPatAVrS1f54RmH',
+            '_route' => 'generated::kueTIRNfeoStbUj7',
           ),
           1 => NULL,
           2 => 
@@ -617,7 +636,7 @@ app('router')->setCompiledRoutes(
     ),
     2 => 
     array (
-      0 => '{^(?|/reset\\-password/([^/]++)(*:32)|/waiting\\-room/([^/]++)(?|(*:65)|/checkout(?|(*:84)))|/my\\-tickets/([^/]++)(*:114)|/admin/(?|users/(?|([^/]++)(?|/edit(*:157)|(*:165))|search(*:180))|events/([^/]++)(?|/(?|edit(*:215)|categories(?|(*:236)|/([^/]++)(?|(*:256))))|(*:267))|tickets/([^/]++)/(?|validate(*:304)|reject(*:318))|bazaar\\-codes/([^/]++)(?|/(?|link(*:360)|unlink(*:374))|(*:383)))|/storage/(.*)(?|(*:409)))/?$}sDu',
+      0 => '{^(?|/reset\\-password/([^/]++)(*:32)|/waiting\\-room/([^/]++)(?|(*:65)|/checkout(?|(*:84)))|/my\\-tickets/([^/]++)(*:114)|/admin/(?|users/(?|([^/]++)(?|(*:152)|/(?|edit(*:168)|ktp\\-status(*:187))|(*:196))|search(*:211))|events/([^/]++)(?|/(?|edit(*:246)|categories(?|(*:267)|/([^/]++)(?|(*:287))))|(*:298))|tickets/([^/]++)/(?|validate(*:335)|reject(*:349))|bazaar\\-codes/([^/]++)(?|/(?|link(*:391)|unlink(*:405))|(*:414)))|/storage/(.*)(?|(*:440)))/?$}sDu',
     ),
     3 => 
     array (
@@ -732,7 +751,29 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      157 => 
+      152 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'admin.users.destroy',
+          ),
+          1 => 
+          array (
+            0 => 'user',
+          ),
+          2 => 
+          array (
+            'DELETE' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      168 => 
       array (
         0 => 
         array (
@@ -755,7 +796,29 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      165 => 
+      187 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'admin.users.ktp-status',
+          ),
+          1 => 
+          array (
+            0 => 'user',
+          ),
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      196 => 
       array (
         0 => 
         array (
@@ -777,7 +840,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      180 => 
+      211 => 
       array (
         0 => 
         array (
@@ -799,7 +862,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      215 => 
+      246 => 
       array (
         0 => 
         array (
@@ -822,7 +885,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      236 => 
+      267 => 
       array (
         0 => 
         array (
@@ -844,7 +907,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      256 => 
+      287 => 
       array (
         0 => 
         array (
@@ -887,7 +950,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      267 => 
+      298 => 
       array (
         0 => 
         array (
@@ -928,7 +991,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      304 => 
+      335 => 
       array (
         0 => 
         array (
@@ -950,7 +1013,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      318 => 
+      349 => 
       array (
         0 => 
         array (
@@ -972,7 +1035,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      360 => 
+      391 => 
       array (
         0 => 
         array (
@@ -994,7 +1057,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      374 => 
+      405 => 
       array (
         0 => 
         array (
@@ -1016,7 +1079,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      383 => 
+      414 => 
       array (
         0 => 
         array (
@@ -1038,7 +1101,7 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
-      409 => 
+      440 => 
       array (
         0 => 
         array (
@@ -1095,7 +1158,7 @@ app('router')->setCompiledRoutes(
   ),
   'attributes' => 
   array (
-    'generated::a9tQy4K7tcwW2Fux' => 
+    'generated::nHsfKh6kFW1D8y8Y' => 
     array (
       'methods' => 
       array (
@@ -1124,7 +1187,7 @@ app('router')->setCompiledRoutes(
                         \'exception\' => $exception,
                     ]), status: $exception ? 500 : 200);
                 }";s:5:"scope";s:54:"Illuminate\\Foundation\\Configuration\\ApplicationBuilder";s:4:"this";N;s:4:"self";s:32:"00000000000003230000000000000000";}}',
-        'as' => 'generated::a9tQy4K7tcwW2Fux',
+        'as' => 'generated::nHsfKh6kFW1D8y8Y',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1252,7 +1315,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::UFv46tRudbQ0ZugO' => 
+    'generated::kDgsoyPQnuxKaoUR' => 
     array (
       'methods' => 
       array (
@@ -1274,7 +1337,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::UFv46tRudbQ0ZugO',
+        'as' => 'generated::kDgsoyPQnuxKaoUR',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1328,7 +1391,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::HUnC4EfMkAdVG1Ft' => 
+    'generated::CBUYtXTR83PgQwFC' => 
     array (
       'methods' => 
       array (
@@ -1350,7 +1413,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::HUnC4EfMkAdVG1Ft',
+        'as' => 'generated::CBUYtXTR83PgQwFC',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1895,6 +1958,81 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
+    'ktp.reupload' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'ktp/reupload',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'throttle:5,10',
+        ),
+        'uses' => 'App\\Http\\Controllers\\TicketWarController@reuploadKtp',
+        'controller' => 'App\\Http\\Controllers\\TicketWarController@reuploadKtp',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'ktp.reupload',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'admin.users.destroy' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'DELETE',
+      ),
+      'uri' => 'admin/users/{user}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Admin\\AdminController@destroyUser',
+        'controller' => 'App\\Http\\Controllers\\Admin\\AdminController@destroyUser',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'admin.users.destroy',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
     'admin.dashboard' => 
     array (
       'methods' => 
@@ -2068,6 +2206,44 @@ app('router')->setCompiledRoutes(
         'uses' => 'App\\Http\\Controllers\\Admin\\AdminController@updateUser',
         'controller' => 'App\\Http\\Controllers\\Admin\\AdminController@updateUser',
         'as' => 'admin.users.update',
+        'namespace' => NULL,
+        'prefix' => '/admin',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'admin.users.ktp-status' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'admin/users/{user}/ktp-status',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Admin\\AdminController@updateKtpStatus',
+        'controller' => 'App\\Http\\Controllers\\Admin\\AdminController@updateKtpStatus',
+        'as' => 'admin.users.ktp-status',
         'namespace' => NULL,
         'prefix' => '/admin',
         'where' => 
@@ -3011,7 +3187,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::aIPatAVrS1f54RmH' => 
+    'generated::kueTIRNfeoStbUj7' => 
     array (
       'methods' => 
       array (
@@ -3038,7 +3214,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 'Illuminate\\Foundation\\Http\\Middleware\\VerifyCsrfToken',
         ),
-        'as' => 'generated::aIPatAVrS1f54RmH',
+        'as' => 'generated::kueTIRNfeoStbUj7',
       ),
       'fallback' => false,
       'defaults' => 
@@ -3070,7 +3246,7 @@ app('router')->setCompiledRoutes(
                         $config,
                         $isProduction
                     ))($request, $path);
-                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"000000000000035d0000000000000000";}}',
+                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"00000000000003600000000000000000";}}',
         'as' => 'storage.local',
       ),
       'fallback' => false,
@@ -3103,7 +3279,7 @@ app('router')->setCompiledRoutes(
                         $config,
                         $isProduction
                     ))($request, $path);
-                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"000000000000035f0000000000000000";}}',
+                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"00000000000003620000000000000000";}}',
         'as' => 'storage.local.upload',
       ),
       'fallback' => false,

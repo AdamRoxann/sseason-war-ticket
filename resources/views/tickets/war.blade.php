@@ -34,7 +34,7 @@
                 id="queue-entry-button"
                 class="rounded-full bg-gold px-9 py-4 font-semibold text-olive"
                 style="animation:pulse-glow 1.4s ease-in-out infinite"
-                onclick="document.getElementById('tnc-modal').style.display='flex'"
+                onclick="handleQueueEntry()"
             >Masuk Ruang Tunggu</button>
         </div>
     </form>
@@ -48,6 +48,18 @@
             50%       { box-shadow: 0 0 0 12px rgba(215,189,114,0); }
         }
     </style>
+
+    @include('partials.ktp-reupload-modal')
+
+    {{-- KTP Not Verified Modal --}}
+    <div id="ktp-warning-modal" onclick="document.getElementById('ktp-warning-modal').style.display='none'" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,0.82);backdrop-filter:blur(6px)">
+        <div onclick="event.stopPropagation()" style="max-width:420px;width:100%;border:1px solid rgba(239,68,68,0.3);border-radius:1.5rem;background:#1a0f0f;padding:2rem;text-align:center">
+            <div style="font-size:2.5rem;margin-bottom:1rem">⏳</div>
+            <h2 style="margin:0 0 0.75rem;font-size:1.2rem;font-weight:700;color:#f4ecd7">KTP Sedang Diverifikasi</h2>
+            <p style="margin:0 0 1.5rem;font-size:0.875rem;color:rgba(244,236,215,0.65);line-height:1.7">KTP kamu sedang dalam proses verifikasi. Mohon tunggu sekitar <strong style="color:#f4ecd7">15–30 menit</strong> sebelum memasuki ruang tunggu.</p>
+            <button onclick="document.getElementById('ktp-warning-modal').style.display='none'" style="padding:0.65rem 2rem;border-radius:9999px;background:#d7bd72;color:#1a1a0f;font-weight:700;font-size:0.875rem;border:none;cursor:pointer">Oke, Mengerti</button>
+        </div>
+    </div>
 
     {{-- TnC Modal --}}
     <div id="tnc-modal" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,0.78);backdrop-filter:blur(6px)">
@@ -177,6 +189,26 @@ function checkTncScroll() {
         hint.style.display = 'none';
     }
 }
+
+const _ktpVerified = {{ in_array(auth()->user()->ktp_status, ['verified', 'adjusted']) ? 'true' : 'false' }};
+
+function handleQueueEntry() {
+    if (!_ktpVerified) {
+        if (typeof showKtpReuploadModal === 'function') {
+            showKtpReuploadModal();
+        } else {
+            document.getElementById('ktp-warning-modal').style.display = 'flex';
+        }
+        return;
+    }
+    document.getElementById('tnc-modal').style.display = 'flex';
+}
+
+@if(is_null(auth()->user()->ktp_status))
+document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('ktp-warning-modal').style.display = 'flex';
+});
+@endif
 
 document.getElementById('tnc-agree').addEventListener('change', function () {
     const btn = document.getElementById('tnc-confirm-btn');

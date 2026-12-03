@@ -124,7 +124,7 @@
         <div class="rounded-2xl border border-gold/20 p-5" style="background:rgba(0,0,0,0.45)">
             <label class="block text-sm font-semibold" for="id_proof">
                 Dokumen Identitas <span class="text-gold">*</span>
-                <span class="font-normal text-cream/40">(KTP / SIM / Paspor)</span>
+                <span class="font-normal text-cream/40">(KTP)</span>
             </label>
             <p class="mt-1 text-xs text-cream/55">Unggah foto dokumen identitasmu. Format: JPG, PNG, WebP, PDF — maks 25 MB.</p>
             <div class="mt-2 flex flex-wrap items-center gap-2">

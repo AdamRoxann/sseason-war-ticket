@@ -6,7 +6,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 class User extends Authenticatable {
     use HasFactory, Notifiable;
-    protected $fillable = ['name','email','password','phone','is_admin','id_proof_path','nik'];
+    protected $fillable = ['name','email','password','phone','is_admin','id_proof_path','nik','ktp_status'];
     protected $casts = ['is_admin' => 'boolean'];
     protected $hidden = ['password','remember_token'];
     protected function casts(): array { return ['email_verified_at'=>'datetime','password'=>'hashed']; }
