@@ -33,6 +33,11 @@
                 <input name="phone" value="{{ old('phone', $user->phone) }}" class="form-input w-full" placeholder="Opsional">
             </div>
 
+            <div>
+                <label class="block text-sm text-cream/70 mb-1">NIK <span class="text-cream/40 font-normal">(16 digit)</span></label>
+                <input name="nik" type="text" inputmode="numeric" maxlength="16" value="{{ old('nik', $user->nik) }}" class="form-input w-full font-mono" placeholder="0000000000000000">
+            </div>
+
             <div class="flex items-center gap-2">
                 <input type="checkbox" name="is_admin" value="1" id="is_admin" class="accent-gold w-4 h-4"
                     {{ old('is_admin', $user->is_admin) ? 'checked' : '' }}>
@@ -66,7 +71,18 @@
         @if($user->id_proof_path)
             @php $ext = pathinfo($user->id_proof_path, PATHINFO_EXTENSION); @endphp
             @if(in_array(strtolower($ext), ['jpg','jpeg','png','webp']))
-                <img src="{{ Storage::disk('public')->url($user->id_proof_path) }}" alt="KTP {{ $user->name }}" class="max-w-full rounded-xl border border-cream/10">
+                <img id="ktp-preview" src="{{ Storage::disk('public')->url($user->id_proof_path) }}" alt="KTP {{ $user->name }}" class="max-w-full rounded-xl border border-cream/10" style="transition:transform 0.3s ease">
+                <div class="mt-3 flex gap-2">
+                    <button type="button" onclick="rotateKtp(-90)" class="rounded-lg border border-cream/20 px-3 py-1.5 text-xs text-cream/70 hover:border-gold/50 hover:text-gold" style="background:rgba(0,0,0,0.3)">↺ Putar Kiri</button>
+                    <button type="button" onclick="rotateKtp(90)" class="rounded-lg border border-cream/20 px-3 py-1.5 text-xs text-cream/70 hover:border-gold/50 hover:text-gold" style="background:rgba(0,0,0,0.3)">↻ Putar Kanan</button>
+                </div>
+                <script>
+                let _ktpRotation = 0;
+                function rotateKtp(deg) {
+                    _ktpRotation = (_ktpRotation + deg + 360) % 360;
+                    document.getElementById('ktp-preview').style.transform = 'rotate(' + _ktpRotation + 'deg)';
+                }
+                </script>
             @else
                 <a href="{{ Storage::disk('public')->url($user->id_proof_path) }}" target="_blank" class="inline-block rounded-lg border border-gold/40 px-4 py-2 text-sm text-gold hover:bg-gold/10">Buka Dokumen (PDF)</a>
             @endif
@@ -77,5 +93,16 @@
     <div class="mt-4 text-xs text-cream/40">
         User ID: {{ $user->id }} &middot; Bergabung: {{ $user->created_at->format('d M Y, H:i') }}
     </div>
+
+    @if(auth()->user()->email === 'admin@admin.com')
+    <div class="mt-6 rounded-2xl border border-red-500/20 p-5" style="background:rgba(239,68,68,0.05)">
+        <p class="text-xs uppercase tracking-widest text-red-400/60 mb-3">Danger Zone</p>
+        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Hapus akun {{ addslashes($user->name) }} ({{ addslashes($user->email) }})? Tindakan ini tidak dapat dibatalkan.')">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="rounded-lg border border-red-500/40 px-4 py-2 text-sm font-semibold text-red-400 hover:bg-red-500/10">Hapus Akun Ini</button>
+        </form>
+    </div>
+    @endif
 </div>
 @endsection

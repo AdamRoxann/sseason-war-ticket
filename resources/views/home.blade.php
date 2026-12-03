@@ -157,4 +157,6 @@
     @endif
 @endauth
 
+@include('partials.ktp-reupload-modal')
+
 @endsection

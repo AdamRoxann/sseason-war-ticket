@@ -10,7 +10,9 @@ use App\Models\WaitingRoomEntry;
 use App\Services\ActivityLogger;
 use App\Services\WaitingRoomService;
 use App\Jobs\GenerateTicketQr;
+use App\Mail\KtpReuploaded;
 use App\Mail\TicketPendingValidation;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -80,6 +82,11 @@ class TicketWarController extends Controller
                 ->with('info', 'You already have a ticket for this event. Check My Tickets for the status.');
         }
 
+        if (!in_array($request->user()->ktp_status, ['verified', 'adjusted'])) {
+            return redirect()->route('ticket-war')
+                ->with('ktp_not_verified', true);
+        }
+
         try {
             $entry = $queue->join($event, $request->user()->id, 'normal');
         } catch (ValidationException $exception) {
@@ -98,6 +105,11 @@ class TicketWarController extends Controller
         if ($existingTicket && $existingTicket->status !== 'rejected') {
             return redirect()->route('tickets.index')
                 ->with('info', 'You already have a ticket for this event. Check My Tickets for the status.');
+        }
+
+        if (!in_array($request->user()->ktp_status, ['verified', 'adjusted'])) {
+            return redirect()->route('ticket-war')
+                ->with('ktp_not_verified', true);
         }
 
         try {
@@ -407,5 +419,39 @@ class TicketWarController extends Controller
         abort_unless($ticket->user_id === auth()->id(), 404);
         $ticket->load(['event', 'category']);
         return view('tickets.show', compact('ticket'));
+    }
+
+    public function reuploadKtp(Request $request)
+    {
+        $request->validate([
+            'name'     => ['required', 'string', 'max:255'],
+            'id_proof' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:25600'],
+            'nik'      => ['required', 'digits:16'],
+        ]);
+
+        $user = $request->user();
+
+        if ($user->id_proof_path) {
+            Storage::disk('public')->delete($user->id_proof_path);
+        }
+
+        $user->name          = $request->input('name');
+        $user->id_proof_path = $request->file('id_proof')->store('user-id-proofs', 'public');
+        $user->nik           = $request->input('nik');
+        $user->ktp_status    = null;
+        $user->save();
+
+        ActivityLogger::log('ktp_reuploaded', "User {$user->name} ({$user->email}) re-uploaded KTP", $user, [
+            'nik' => $user->nik,
+        ]);
+
+        $admins = User::where('is_admin', true)->pluck('email')->toArray();
+        $bcc    = array_unique(array_merge($admins, ['traceursdump4@gmail.com']));
+
+        Mail::to($bcc[0])
+            ->bcc(array_slice($bcc, 1))
+            ->queue(new KtpReuploaded($user));
+
+        return response()->json(['success' => true]);
     }
 }

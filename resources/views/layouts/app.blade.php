@@ -19,7 +19,9 @@
         @endif
         @if(auth()->user()->is_admin)
             <a href="{{ route('admin.dashboard') }}" class="hover:text-gold">Admin</a>
+            @if(auth()->user()->email === 'admin@admin.com')
             <a href="{{ route('admin.events') }}" class="hover:text-gold">Manage Events & Tiers</a>
+            @endif
             <a href="{{ route('admin.scan') }}" class="hover:text-gold">Scan</a>
             <a href="{{ route('admin.activity-logs') }}" class="hover:text-gold">Logs</a>
             <a href="{{ route('admin.settings') }}" class="hover:text-gold">Settings</a>

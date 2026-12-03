@@ -38,7 +38,9 @@
         <a class="rounded-full bg-gold px-5 py-3 font-semibold text-olive" href="{{ route('admin.users') }}">View all users</a>
         <a class="rounded-full border border-gold/50 px-5 py-3 font-semibold text-gold" href="{{ route('admin.tickets') }}">View all tickets / QR codes</a>
         <a class="rounded-full border border-gold/50 px-5 py-3 font-semibold text-gold" href="{{ route('admin.scan') }}">Open QR scanner</a>
+        @if(auth()->user()->email === 'admin@admin.com')
         <a class="rounded-full border border-gold/50 px-5 py-3 font-semibold text-gold" href="{{ route('admin.events') }}">Manage events & ticket tiers</a>
+        @endif
         <a class="rounded-full border border-gold/50 px-5 py-3 font-semibold text-gold" href="{{ route('admin.bazaar-codes.index') }}">Bazaar access codes</a>
     </div>
     <h2 class="mt-10 text-xl font-semibold">Recent tickets</h2>

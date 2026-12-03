@@ -38,6 +38,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/waiting-room/{entry}/checkout', [TicketWarController::class, 'checkout'])->middleware('throttle:5,1')->name('waiting-room.checkout');
     Route::get('/my-tickets', [TicketWarController::class, 'myTickets'])->name('tickets.index');
     Route::get('/my-tickets/{ticket}', [TicketWarController::class, 'ticket'])->name('tickets.show');
+    Route::post('/ktp/reupload', [TicketWarController::class, 'reuploadKtp'])->middleware('throttle:5,10')->name('ktp.reupload');
+    Route::delete('/admin/users/{user}', [AdminController::class, 'destroyUser'])->name('admin.users.destroy');
 });
 
 // Load test pre-auth endpoint — staging/local only, guarded by X-LoadTest-Secret header
@@ -53,6 +55,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
     Route::get('/users/{user}/edit', [AdminController::class, 'editUser'])->name('users.edit');
     Route::put('/users/{user}', [AdminController::class, 'updateUser'])->name('users.update');
+    Route::post('/users/{user}/ktp-status', [AdminController::class, 'updateKtpStatus'])->name('users.ktp-status');
     Route::get('/tickets', [AdminController::class, 'tickets'])->name('tickets');
     Route::get('/events', [AdminController::class, 'events'])->name('events');
     Route::get('/events/create', [AdminController::class, 'createEvent'])->name('events.create');
