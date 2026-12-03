@@ -8,17 +8,17 @@
         <div class="flex items-center justify-between gap-4 flex-wrap">
             <div>
                 <p class="text-xs uppercase tracking-widest text-gold mb-1">Live — Waiting Room</p>
-                <div class="flex items-end gap-6 mt-2">
-                    <div>
-                        <p class="text-xs text-cream/50">Dalam Antrian</p>
+                <div class="flex items-stretch mt-2">
+                    <div style="padding-right:2.5rem">
+                        <p class="text-xs text-cream/50 mb-2">Dalam Antrian</p>
                         <p id="wr-waiting" class="font-display text-4xl text-cream">—</p>
                     </div>
-                    <div>
-                        <p class="text-xs text-cream/50">Sedang Checkout</p>
+                    <div style="border-left:1px solid rgba(244,236,215,0.1);padding-left:2.5rem;padding-right:2.5rem">
+                        <p class="text-xs text-cream/50 mb-2">Sedang Checkout</p>
                         <p id="wr-admitted" class="font-display text-4xl text-gold">—</p>
                     </div>
-                    <div>
-                        <p class="text-xs text-cream/50">Total Aktif</p>
+                    <div style="border-left:1px solid rgba(244,236,215,0.1);padding-left:2.5rem">
+                        <p class="text-xs text-cream/50 mb-2">Total Aktif</p>
                         <p id="wr-total" class="font-display text-4xl text-cream">—</p>
                     </div>
                 </div>
