@@ -13,7 +13,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::BgO7w4DqTbDHuqbt',
+            '_route' => 'generated::a9tQy4K7tcwW2Fux',
           ),
           1 => NULL,
           2 => 
@@ -89,7 +89,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::UoXTSebuSTaXZzNk',
+            '_route' => 'generated::UFv46tRudbQ0ZugO',
           ),
           1 => NULL,
           2 => 
@@ -125,7 +125,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::c9NiRjEfG8lNcjz0',
+            '_route' => 'generated::HUnC4EfMkAdVG1Ft',
           ),
           1 => NULL,
           2 => 
@@ -599,7 +599,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::ueiYMVKIhCJ6BN4h',
+            '_route' => 'generated::aIPatAVrS1f54RmH',
           ),
           1 => NULL,
           2 => 
@@ -1095,7 +1095,7 @@ app('router')->setCompiledRoutes(
   ),
   'attributes' => 
   array (
-    'generated::BgO7w4DqTbDHuqbt' => 
+    'generated::a9tQy4K7tcwW2Fux' => 
     array (
       'methods' => 
       array (
@@ -1124,7 +1124,7 @@ app('router')->setCompiledRoutes(
                         \'exception\' => $exception,
                     ]), status: $exception ? 500 : 200);
                 }";s:5:"scope";s:54:"Illuminate\\Foundation\\Configuration\\ApplicationBuilder";s:4:"this";N;s:4:"self";s:32:"00000000000003230000000000000000";}}',
-        'as' => 'generated::BgO7w4DqTbDHuqbt',
+        'as' => 'generated::a9tQy4K7tcwW2Fux',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1252,7 +1252,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::UoXTSebuSTaXZzNk' => 
+    'generated::UFv46tRudbQ0ZugO' => 
     array (
       'methods' => 
       array (
@@ -1274,7 +1274,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::UoXTSebuSTaXZzNk',
+        'as' => 'generated::UFv46tRudbQ0ZugO',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1328,7 +1328,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::c9NiRjEfG8lNcjz0' => 
+    'generated::HUnC4EfMkAdVG1Ft' => 
     array (
       'methods' => 
       array (
@@ -1350,7 +1350,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::c9NiRjEfG8lNcjz0',
+        'as' => 'generated::HUnC4EfMkAdVG1Ft',
       ),
       'fallback' => false,
       'defaults' => 
@@ -3011,7 +3011,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::ueiYMVKIhCJ6BN4h' => 
+    'generated::aIPatAVrS1f54RmH' => 
     array (
       'methods' => 
       array (
@@ -3038,7 +3038,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 'Illuminate\\Foundation\\Http\\Middleware\\VerifyCsrfToken',
         ),
-        'as' => 'generated::ueiYMVKIhCJ6BN4h',
+        'as' => 'generated::aIPatAVrS1f54RmH',
       ),
       'fallback' => false,
       'defaults' => 
