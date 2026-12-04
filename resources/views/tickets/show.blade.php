@@ -43,6 +43,20 @@
                 </div>
                 <p class="mt-3 text-center text-xs text-olive/50">{{ auth()->user()->name }}</p>
 
+            @elseif($ticket->status === 'hold')
+                <div class="mb-6 rounded-2xl border border-purple-400/40 bg-purple-50 px-6 py-5 text-center">
+                    <p class="font-semibold text-purple-700">Tiket Sedang Ditahan</p>
+                    <p class="mt-2 text-xs text-purple-600 leading-relaxed">Tiket Anda sedang dalam peninjauan lebih lanjut oleh tim kami. Silakan tunggu konfirmasi melalui email atau hubungi admin untuk informasi lebih lanjut.</p>
+                    @php $wa = \App\Models\Setting::get('admin_wa_number', ''); @endphp
+                    @if($wa)
+                    <p class="mt-3 text-xs text-purple-600">Hubungi Admin: <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $wa) }}" class="font-semibold text-purple-700">{{ $wa }}</a></p>
+                    @endif
+                </div>
+                <div class="rounded-xl border border-olive/15 px-4 py-3 text-center">
+                    <p class="text-xs text-olive/50 uppercase tracking-widest">Nomor Tiket</p>
+                    <p class="mt-1 font-mono text-xs break-all text-olive/70">{{ $ticket->public_code }}</p>
+                </div>
+
             @elseif($ticket->status === 'rejected')
                 <div class="mb-6 rounded-2xl border border-red-400/40 bg-red-50 px-6 py-5 text-center">
                     <p class="font-semibold text-red-700">Bukti Ditolak</p>

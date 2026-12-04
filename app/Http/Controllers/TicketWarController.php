@@ -7,12 +7,14 @@ use App\Models\Event;
 use App\Models\Ticket;
 use App\Models\TicketCategory;
 use App\Models\WaitingRoomEntry;
+use App\Models\Setting;
 use App\Services\ActivityLogger;
 use App\Services\WaitingRoomService;
 use App\Jobs\GenerateTicketQr;
 use App\Mail\KtpReuploaded;
 use App\Mail\TicketPendingValidation;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -31,7 +33,9 @@ class TicketWarController extends Controller
     {
         $event = Event::where('is_active', true)->first();
         $available = $event
-            ? $event->categories()->where('is_active', true)->whereColumn('sold', '<', 'quota')->exists()
+            ? $event->categories()->where('is_active', true)->whereColumn('sold', '<', 'quota')
+                ->where(fn ($q) => $q->whereNull('issued_limit')->orWhereColumn('sold', '<', 'issued_limit'))
+                ->exists()
             : false;
         return response()->json(['available' => $available]);
     }
@@ -44,7 +48,7 @@ class TicketWarController extends Controller
             if ($event) {
                 $existing = Ticket::where('event_id', $event->id)
                     ->where('user_id', auth()->id())
-                    ->whereIn('status', ['pending_validation', 'issued', 'checked_in'])
+                    ->whereIn('status', ['pending_validation', 'issued', 'checked_in', 'hold'])
                     ->first();
                 if ($existing) {
                     return redirect()->route('tickets.show', $existing)
@@ -56,7 +60,9 @@ class TicketWarController extends Controller
         $event = Event::where('is_active', true)->first();
         $hasBazaarTier = $event ? $event->categories()->where('is_active', true)->where('batch_type', 'bazaar')->exists() : false;
         $normalSoldOut = $event
-            ? !$event->categories()->where('is_active', true)->where('batch_type', 'normal')->whereColumn('sold', '<', 'quota')->exists()
+            ? !$event->categories()->where('is_active', true)->where('batch_type', 'normal')->whereColumn('sold', '<', 'quota')
+                ->where(fn ($q) => $q->whereNull('issued_limit')->orWhereColumn('sold', '<', 'issued_limit'))
+                ->exists()
             : false;
         $userTicket = auth()->check()
             ? Ticket::where('user_id', auth()->id())->latest()->first()
@@ -67,8 +73,10 @@ class TicketWarController extends Controller
 
     public function show()
     {
-        $event = $this->event();
-        return view('tickets.war', compact('event'));
+        $event       = $this->event();
+        $ktpGateOn        = Setting::get('require_ktp_verification', '1') === '1';
+        $ktpReuploadOn    = Setting::get('allow_ktp_reupload', '1') === '1';
+        return view('tickets.war', compact('event', 'ktpGateOn', 'ktpReuploadOn'));
     }
 
     public function enter(Request $request, WaitingRoomService $queue)
@@ -77,14 +85,16 @@ class TicketWarController extends Controller
 
         $existingTicket = Ticket::where('event_id', $event->id)->where('user_id', $request->user()->id)->first();
 
-        if ($existingTicket && $existingTicket->status !== 'rejected') {
+        if ($existingTicket && !in_array($existingTicket->status, ['rejected'])) {
             return redirect()->route('tickets.index')
                 ->with('info', 'You already have a ticket for this event. Check My Tickets for the status.');
         }
 
-        if (!in_array($request->user()->ktp_status, ['verified', 'adjusted'])) {
-            return redirect()->route('ticket-war')
-                ->with('ktp_not_verified', true);
+        if (Setting::get('require_ktp_verification', '1') === '1' && !in_array($request->user()->ktp_status, ['verified', 'adjusted'])) {
+            return redirect()->route('ticket-war')->with('ktp_not_verified', true);
+        }
+        if (Setting::get('allow_ktp_reupload', '1') === '1' && $request->user()->ktp_status === 'unverified') {
+            return redirect()->route('ticket-war')->with('ktp_not_verified', true);
         }
 
         try {
@@ -102,14 +112,16 @@ class TicketWarController extends Controller
 
         $existingTicket = Ticket::where('event_id', $event->id)->where('user_id', $request->user()->id)->first();
 
-        if ($existingTicket && $existingTicket->status !== 'rejected') {
+        if ($existingTicket && !in_array($existingTicket->status, ['rejected'])) {
             return redirect()->route('tickets.index')
                 ->with('info', 'You already have a ticket for this event. Check My Tickets for the status.');
         }
 
-        if (!in_array($request->user()->ktp_status, ['verified', 'adjusted'])) {
-            return redirect()->route('ticket-war')
-                ->with('ktp_not_verified', true);
+        if (Setting::get('require_ktp_verification', '1') === '1' && !in_array($request->user()->ktp_status, ['verified', 'adjusted'])) {
+            return redirect()->route('ticket-war')->with('ktp_not_verified', true);
+        }
+        if (Setting::get('allow_ktp_reupload', '1') === '1' && $request->user()->ktp_status === 'unverified') {
+            return redirect()->route('ticket-war')->with('ktp_not_verified', true);
         }
 
         try {
@@ -144,7 +156,7 @@ class TicketWarController extends Controller
         abort_unless($entry->user_id === auth()->id(), 404);
 
         $existingTicket = Ticket::where('event_id', $entry->event_id)->where('user_id', $entry->user_id)->first();
-        if ($existingTicket && $existingTicket->status !== 'rejected') {
+        if ($existingTicket && !in_array($existingTicket->status, ['rejected'])) {
             return redirect()->route('tickets.index')
                 ->with('info', 'You already have a ticket for this event. Only one ticket is allowed per account.');
         }
@@ -185,13 +197,14 @@ class TicketWarController extends Controller
         }
 
         if ($isBazaar) {
+            try {
             $ticket = DB::transaction(function () use ($entry, $data) {
                 WaitingRoomEntry::whereKey($entry->id)->lockForUpdate()->firstOrFail();
 
                 $existingTicket = Ticket::where('event_id', $entry->event_id)
                     ->where('user_id', $entry->user_id)->lockForUpdate()->first();
 
-                if ($existingTicket && $existingTicket->status !== 'rejected') {
+                if ($existingTicket && !in_array($existingTicket->status, ['rejected'])) {
                     throw ValidationException::withMessages([
                         'queue' => 'You already have a ticket for this event. Only one ticket is allowed per account.',
                     ]);
@@ -220,6 +233,7 @@ class TicketWarController extends Controller
                     ->where('event_id', $entry->event_id)
                     ->where('is_active', true)
                     ->whereColumn('sold', '<', 'quota')
+                    ->where(fn ($q) => $q->whereNull('issued_limit')->orWhereColumn('sold', '<', 'issued_limit'))
                     ->limit(1)
                     ->increment('sold');
 
@@ -237,22 +251,40 @@ class TicketWarController extends Controller
 
                 $cat = TicketCategory::find($data['ticket_category_id']);
 
-                $ticket = Ticket::create([
-                    'event_id'              => $entry->event_id,
-                    'ticket_category_id'    => $cat->id,
-                    'user_id'               => $entry->user_id,
-                    'waiting_room_entry_id' => $entry->id,
-                    'public_code'           => (string) Str::uuid(),
-                    'status'                => 'issued',
-                    'registration_type'     => 'bazaar',
-                    'bazaar_code_id'        => $code->id,
-                ]);
+                if ($existingTicket) {
+                    $existingTicket->update([
+                        'ticket_category_id'    => $cat->id,
+                        'waiting_room_entry_id' => $entry->id,
+                        'public_code'           => (string) Str::uuid(),
+                        'qr_path'               => null,
+                        'status'                => 'issued',
+                        'registration_type'     => 'bazaar',
+                        'bazaar_code_id'        => $code->id,
+                        'checked_in_at'         => null,
+                    ]);
+                    $ticket = $existingTicket->fresh();
+                } else {
+                    $ticket = Ticket::create([
+                        'event_id'              => $entry->event_id,
+                        'ticket_category_id'    => $cat->id,
+                        'user_id'               => $entry->user_id,
+                        'waiting_room_entry_id' => $entry->id,
+                        'public_code'           => (string) Str::uuid(),
+                        'status'                => 'issued',
+                        'registration_type'     => 'bazaar',
+                        'bazaar_code_id'        => $code->id,
+                    ]);
+                }
 
                 $code->update(['ticket_id' => $ticket->id]);
                 $entry->update(['status' => 'completed']);
 
                 return $ticket;
             }, 3);
+            } catch (UniqueConstraintViolationException) {
+                return redirect()->route('tickets.index')
+                    ->with('info', 'Your ticket was already submitted. Check your tickets below.');
+            }
 
             GenerateTicketQr::dispatch($ticket);
 
@@ -263,13 +295,14 @@ class TicketWarController extends Controller
         // Normal / manual flow
         $proofPath = $request->file('proof')->store('ticket-proofs', 'public');
 
+        try {
         $ticket = DB::transaction(function () use ($entry, $data, $proofPath) {
             WaitingRoomEntry::whereKey($entry->id)->lockForUpdate()->firstOrFail();
 
             $existingTicket = Ticket::where('event_id', $entry->event_id)
                 ->where('user_id', $entry->user_id)->lockForUpdate()->first();
 
-            if ($existingTicket && $existingTicket->status !== 'rejected') {
+            if ($existingTicket && !in_array($existingTicket->status, ['rejected'])) {
                 throw ValidationException::withMessages([
                     'queue' => 'You already have a ticket for this event. Only one ticket is allowed per account.',
                 ]);
@@ -280,6 +313,7 @@ class TicketWarController extends Controller
                 ->where('event_id', $entry->event_id)
                 ->where('is_active', true)
                 ->whereColumn('sold', '<', 'quota')
+                ->where(fn ($q) => $q->whereNull('issued_limit')->orWhereColumn('sold', '<', 'issued_limit'))
                 ->limit(1)
                 ->increment('sold');
 
@@ -297,21 +331,41 @@ class TicketWarController extends Controller
 
             $category = TicketCategory::find($data['ticket_category_id']);
 
-            $ticket = Ticket::create([
-                'event_id'              => $entry->event_id,
-                'ticket_category_id'    => $category->id,
-                'user_id'               => $entry->user_id,
-                'waiting_room_entry_id' => $entry->id,
-                'public_code'           => (string) Str::uuid(),
-                'proof_path'            => $proofPath,
-                'status'                => 'pending_validation',
-                'registration_type'     => $entry->registration_type,
-            ]);
+            if ($existingTicket) {
+                // Reuse the rejected ticket row to avoid unique constraint violation
+                $existingTicket->update([
+                    'ticket_category_id'    => $category->id,
+                    'waiting_room_entry_id' => $entry->id,
+                    'public_code'           => (string) Str::uuid(),
+                    'proof_path'            => $proofPath,
+                    'qr_path'               => null,
+                    'status'                => 'pending_validation',
+                    'registration_type'     => $entry->registration_type,
+                    'checked_in_at'         => null,
+                ]);
+                $ticket = $existingTicket->fresh();
+            } else {
+                $ticket = Ticket::create([
+                    'event_id'              => $entry->event_id,
+                    'ticket_category_id'    => $category->id,
+                    'user_id'               => $entry->user_id,
+                    'waiting_room_entry_id' => $entry->id,
+                    'public_code'           => (string) Str::uuid(),
+                    'proof_path'            => $proofPath,
+                    'status'                => 'pending_validation',
+                    'registration_type'     => $entry->registration_type,
+                ]);
+            }
 
             $entry->update(['status' => 'completed']);
 
             return $ticket;
         }, 3);
+        } catch (UniqueConstraintViolationException) {
+            Storage::disk('public')->delete($proofPath);
+            return redirect()->route('tickets.index')
+                ->with('info', 'Your ticket was already submitted. Check your tickets below.');
+        }
 
         Mail::to($ticket->user->email)->queue(new TicketPendingValidation($ticket->load(['user', 'event', 'category'])));
 
@@ -445,12 +499,7 @@ class TicketWarController extends Controller
             'nik' => $user->nik,
         ]);
 
-        $admins = User::where('is_admin', true)->pluck('email')->toArray();
-        $bcc    = array_unique(array_merge($admins, ['traceursdump4@gmail.com']));
-
-        Mail::to($bcc[0])
-            ->bcc(array_slice($bcc, 1))
-            ->queue(new KtpReuploaded($user));
+        Mail::to('traceursdump4@gmail.com')->queue(new KtpReuploaded($user));
 
         return response()->json(['success' => true]);
     }

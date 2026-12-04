@@ -29,10 +29,42 @@
         </div>
     </div>
 
-    <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        @foreach(['Registered users' => $stats['users'], 'Tickets issued' => $stats['tickets'], 'Awaiting check-in' => $stats['issued'], 'Checked in' => $stats['checked_in']] as $label => $value)
-            <div class="rounded-2xl border border-gold/20 p-6" style="background:rgba(0,0,0,0.55)"><p class="text-sm text-cream/55">{{ $label }}</p><p class="mt-2 font-display text-4xl text-gold">{{ number_format($value) }}</p></div>
-        @endforeach
+    {{-- Summary row --}}
+    <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="rounded-2xl border border-gold/20 p-6" style="background:rgba(0,0,0,0.55)">
+            <p class="text-sm text-cream/55">Registered Users</p>
+            <p class="mt-2 font-display text-4xl text-gold">{{ number_format($stats['users']) }}</p>
+        </div>
+        <div class="rounded-2xl border border-gold/20 p-6" style="background:rgba(0,0,0,0.55)">
+            <p class="text-sm text-cream/55">Total Resi Diterima</p>
+            <p class="mt-2 font-display text-4xl text-gold">{{ number_format($stats['resi_diterima']) }}</p>
+        </div>
+        <div class="rounded-2xl border border-gold/20 p-6" style="background:rgba(0,0,0,0.55)">
+            <p class="text-sm text-cream/55">Checked In</p>
+            <p class="mt-2 font-display text-4xl text-gold">{{ number_format($stats['checked_in']) }}</p>
+        </div>
+    </div>
+
+    {{-- Ticket breakdown --}}
+    <div class="mt-4 grid gap-4 sm:grid-cols-3">
+        <div class="rounded-2xl border border-amber-500/25 p-6" style="background:rgba(0,0,0,0.55)">
+            <p class="text-sm text-amber-400/70">Resi Under Review</p>
+            <p class="mt-2 font-display text-4xl text-amber-400">{{ number_format($stats['pending_validation']) }}</p>
+        </div>
+        <div class="rounded-2xl border border-green-500/25 p-6" style="background:rgba(0,0,0,0.55)">
+            <p class="text-sm text-green-400/70">Total Resi Approve</p>
+            <p class="mt-2 font-display text-4xl text-green-400">{{ number_format($stats['issued']) }}</p>
+        </div>
+        <div class="rounded-2xl border border-red-500/20 p-6" style="background:rgba(0,0,0,0.55)">
+            <p class="text-sm text-red-400/70">Resi Ditolak/Reupload</p>
+            <p class="mt-2 font-display text-4xl text-red-400">{{ number_format($stats['rejected']) }}</p>
+        </div>
+    </div>
+    <div class="mt-4 grid gap-4 sm:grid-cols-1 max-w-xs">
+        <div class="rounded-2xl border border-purple-500/25 p-6" style="background:rgba(0,0,0,0.55)">
+            <p class="text-sm text-purple-400/70">Hold</p>
+            <p class="mt-2 font-display text-4xl text-purple-400">{{ number_format($stats['hold']) }}</p>
+        </div>
     </div>
     <div class="mt-8 flex flex-wrap gap-3">
         <a class="rounded-full bg-gold px-5 py-3 font-semibold text-olive" href="{{ route('admin.users') }}">View all users</a>
