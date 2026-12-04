@@ -44,18 +44,22 @@
                 <p class="mt-3 text-center text-xs text-olive/50">{{ auth()->user()->name }}</p>
 
             @elseif($ticket->status === 'hold')
-                <div class="mb-6 rounded-2xl border border-purple-400/40 bg-purple-50 px-6 py-5 text-center">
-                    <p class="font-semibold text-purple-700">Tiket Sedang Ditahan</p>
-                    <p class="mt-2 text-xs text-purple-600 leading-relaxed">Tiket Anda sedang dalam peninjauan lebih lanjut oleh tim kami. Silakan tunggu konfirmasi melalui email atau hubungi admin untuk informasi lebih lanjut.</p>
+                <div class="rounded-2xl border border-amber-400/20 bg-amber-50/60 px-5 py-4">
+                    <p class="font-semibold text-amber-700">Tiket Sedang Dalam Pengecekan Ulang</p>
+                    <p class="mt-3 text-xs leading-relaxed text-amber-600">Bukti pembelian Anda sedang kami tinjau kembali oleh tim kami. Anda tidak perlu mendaftar ulang. Silakan tunggu konfirmasi melalui email atau cek kembali halaman ini secara berkala.</p>
                     @php $wa = \App\Models\Setting::get('admin_wa_number', ''); @endphp
                     @if($wa)
-                    <p class="mt-3 text-xs text-purple-600">Hubungi Admin: <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $wa) }}" class="font-semibold text-purple-700">{{ $wa }}</a></p>
+                    <p class="mt-3 text-xs text-amber-600">Jika ada pertanyaan, silakan hubungi Admin WhatsApp kami di <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $wa) }}" class="font-semibold text-amber-700">{{ $wa }}</a>.</p>
                     @endif
                 </div>
-                <div class="rounded-xl border border-olive/15 px-4 py-3 text-center">
-                    <p class="text-xs text-olive/50 uppercase tracking-widest">Nomor Tiket</p>
+                <div class="mt-4 rounded-xl border border-olive/15 px-4 py-3 text-center">
+                    <p class="text-xs text-olive/50 uppercase tracking-widest">Nomor Tiket Pendaftaran Anda</p>
                     <p class="mt-1 font-mono text-xs break-all text-olive/70">{{ $ticket->public_code }}</p>
+                    @if($ticket->category)
+                    <p class="mt-2 text-xs text-olive/50">Kategori Tiket: <span class="font-semibold text-olive/70 uppercase">{{ $ticket->category->name }}</span></p>
+                    @endif
                 </div>
+                <p class="mt-3 text-center text-xs text-olive/50">{{ auth()->user()->name }}</p>
 
             @elseif($ticket->status === 'rejected')
                 <div class="mb-6 rounded-2xl border border-red-400/40 bg-red-50 px-6 py-5 text-center">
@@ -186,7 +190,7 @@
     </div>
     @endif
 
-    @if($ticket->status !== 'pending_validation' && $ticket->status !== 'rejected')
+    @if(in_array($ticket->status, ['issued', 'checked_in']))
     <p class="mt-5 text-center text-xs text-cream/50">Simpan halaman ini. Tunjukkan kode QR kepada panitia saat tukar gelang.</p>
     @endif
 </div>
