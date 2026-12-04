@@ -59,8 +59,10 @@
         {{-- Contoh Resi — above upload, smaller on desktop --}}
         <div class="mt-6">
             <p class="text-xs font-semibold text-gold uppercase tracking-widest mb-2">Contoh Resi</p>
-            <style>@media(min-width:640px){#sample-resi{max-width:35%}}</style>
-            <img id="sample-resi" src="/images/sample-resi.png" alt="Contoh Resi TikTok" class="rounded-xl border border-cream/10 object-contain w-full">
+            <style>@media(min-width:640px){#sample-resi-wrap img{max-width:50%}}</style>
+            <div id="sample-resi-wrap">
+                <img src="/images/sample-resi-benar.png" alt="Contoh Resi" class="rounded-xl border border-cream/10 object-contain" style="max-width:100%">
+            </div>
         </div>
 
         <div id="normal-fields">
@@ -206,6 +208,14 @@
         }
 
         if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        if (!firstError) {
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Memproses…';
+            btn.style.opacity = '0.6';
+            btn.style.cursor = 'not-allowed';
+        }
     });
 
     // --- Countdown timer ---

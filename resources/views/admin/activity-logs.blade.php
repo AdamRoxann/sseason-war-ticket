@@ -7,6 +7,10 @@
 
     {{-- Filters --}}
     <form method="GET" class="mt-6 flex flex-wrap gap-3 items-end">
+        <div class="flex-1" style="min-width:220px">
+            <label class="block text-xs text-cream/50 mb-1">Search description</label>
+            <input name="q" value="{{ request('q') }}" placeholder="e.g. email, ticket code, name…" class="form-input w-full text-sm py-2">
+        </div>
         <div>
             <label class="block text-xs text-cream/50 mb-1">Action</label>
             <select name="action" class="form-input text-sm py-2" style="min-width:200px">
@@ -26,7 +30,7 @@
             </select>
         </div>
         <button type="submit" class="rounded-full bg-gold px-5 py-2 text-sm font-semibold text-olive">Filter</button>
-        @if(request('action') || request('admin'))
+        @if(request('action') || request('admin') || request('q'))
             <a href="{{ route('admin.activity-logs') }}" class="rounded-full border border-cream/20 px-5 py-2 text-sm text-cream/60 hover:text-cream">Clear</a>
         @endif
     </form>

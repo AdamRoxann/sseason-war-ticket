@@ -56,6 +56,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/users/{user}/edit', [AdminController::class, 'editUser'])->name('users.edit');
     Route::put('/users/{user}', [AdminController::class, 'updateUser'])->name('users.update');
     Route::post('/users/{user}/ktp-status', [AdminController::class, 'updateKtpStatus'])->name('users.ktp-status');
+    Route::get('/users/{user}/ktp-status', [AdminController::class, 'getKtpStatus'])->name('users.ktp-status.get');
     Route::get('/tickets', [AdminController::class, 'tickets'])->name('tickets');
     Route::get('/events', [AdminController::class, 'events'])->name('events');
     Route::get('/events/create', [AdminController::class, 'createEvent'])->name('events.create');
@@ -68,6 +69,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::delete('/events/{event}/categories/{category}', [AdminController::class, 'destroyCategory'])->name('categories.destroy');
     Route::post('/tickets/{ticket}/validate', [AdminController::class, 'validateTicket'])->name('tickets.validate');
     Route::post('/tickets/{ticket}/reject', [AdminController::class, 'rejectTicket'])->name('tickets.reject');
+    Route::post('/tickets/{ticket}/decline-reupload', [AdminController::class, 'declineReupload'])->name('tickets.decline-reupload');
+    Route::post('/tickets/{ticket}/hold', [AdminController::class, 'holdTicket'])->name('tickets.hold');
+    Route::get('/tickets/{ticket}/status', [AdminController::class, 'ticketStatus'])->name('tickets.status');
     Route::get('/scan', [TicketWarController::class, 'scanPage'])->name('scan');
     Route::post('/scan/check-in', [TicketWarController::class, 'checkIn'])->middleware('throttle:120,1')->name('scan.check-in');
     Route::get('/users/search', [AdminController::class, 'searchUsers'])->name('users.search');
@@ -78,6 +82,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::delete('/bazaar-codes/{bazaarCode}', [BazaarCodeController::class, 'destroy'])->name('bazaar-codes.destroy');
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
     Route::post('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
+    Route::post('/settings/ktp-gate', [AdminController::class, 'toggleKtpGate'])->name('settings.ktp-gate');
+    Route::post('/settings/ktp-reupload', [AdminController::class, 'toggleKtpReupload'])->name('settings.ktp-reupload');
+    Route::post('/settings/blast-ktp-open', [AdminController::class, 'blastKtpGateOpen'])->name('settings.blast-ktp-open');
     Route::get('/activity-logs', [AdminController::class, 'activityLogs'])->name('activity-logs');
     Route::get('/queue-stats', [AdminController::class, 'queueStats'])->name('queue-stats');
 });

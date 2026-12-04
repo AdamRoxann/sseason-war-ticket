@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\GenerateTicketQr;
+use App\Mail\KtpGateOpenBlast;
+use App\Mail\TicketDeclinedReupload;
 use App\Mail\TicketRejected;
 use App\Models\ActivityLog;
 use App\Models\Event;
@@ -24,10 +26,13 @@ class AdminController extends Controller
     {
         $stats = [
             'users' => User::count(),
-            'tickets' => Ticket::count(),
+            'tickets_total'      => Ticket::whereNotIn('status', ['rejected'])->count(),
             'pending_validation' => Ticket::where('status', 'pending_validation')->count(),
-            'issued' => Ticket::where('status', 'issued')->count(),
-            'checked_in' => Ticket::where('status', 'checked_in')->count(),
+            'issued'             => Ticket::where('status', 'issued')->count(),
+            'checked_in'         => Ticket::where('status', 'checked_in')->count(),
+            'rejected'           => Ticket::where('status', 'rejected')->count(),
+            'hold'               => Ticket::where('status', 'hold')->count(),
+            'resi_diterima'      => Ticket::whereIn('status', ['pending_validation', 'issued', 'checked_in', 'rejected'])->count(),
         ];
 
         $recentTickets = Ticket::with(['user', 'category', 'event'])->latest()->limit(10)->get();
@@ -81,6 +86,11 @@ class AdminController extends Controller
         return back()->with('success', 'Akun ' . ($user->is_admin ? 'admin' : 'user') . ' untuk ' . $user->name . ' berhasil dibuat.');
     }
 
+    public function getKtpStatus(User $user)
+    {
+        return response()->json(['ktp_status' => $user->ktp_status]);
+    }
+
     public function updateKtpStatus(Request $request, User $user)
     {
         $data = $request->validate(['status' => ['required', 'in:verified,adjusted,unverified']]);
@@ -96,7 +106,8 @@ class AdminController extends Controller
 
     public function destroyUser(User $user)
     {
-        abort_unless(auth()->user()->email === 'admin@admin.com', 403);
+        $canDelete = ['admin@admin.com', 'audreychantal308@gmail.com', 'rezaalsabili2241@gmail.com', 'adelaoktavina01@gmail.com', 'amandasalsabillah08@gmail.com'];
+        abort_unless(in_array(auth()->user()->email, $canDelete), 403);
         abort_if($user->email === 'admin@admin.com', 403);
 
         if ($user->id_proof_path) {
@@ -154,7 +165,9 @@ class AdminController extends Controller
             'changed'  => $changes,
         ]);
 
-        return redirect()->route('admin.users')->with('success', 'Akun ' . $user->name . ' berhasil diperbarui.');
+        $from = $request->input('_from');
+        $redirect = ($from && str_starts_with($from, '/admin/tickets')) ? $from : route('admin.users');
+        return redirect($redirect)->with('success', 'Akun ' . $user->name . ' berhasil diperbarui.');
     }
 
     public function tickets(Request $request)
@@ -166,6 +179,14 @@ class AdminController extends Controller
                     ->orWhereHas('user', fn ($user) => $user->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%")));
             })
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
+            ->when($request->filled('ktp_status'), function ($q) use ($request) {
+                $ktp = $request->input('ktp_status');
+                if ($ktp === 'pending') {
+                    $q->whereHas('user', fn ($u) => $u->whereNull('ktp_status'));
+                } else {
+                    $q->whereHas('user', fn ($u) => $u->where('ktp_status', $ktp));
+                }
+            })
             ->latest()->paginate(25)->withQueryString();
 
         return view('admin.tickets', compact('tickets'));
@@ -173,9 +194,24 @@ class AdminController extends Controller
 
     public function validateTicket(Ticket $ticket)
     {
-        abort_unless($ticket->status === 'pending_validation', 422);
+        abort_unless(in_array($ticket->status, ['pending_validation', 'hold']), 422);
 
         $ticket->load(['user', 'category']);
+
+        $cat = $ticket->category;
+        if ($cat && $cat->issued_limit !== null) {
+            $issuedCount = $cat->tickets()->where('status', 'issued')->count();
+            if ($issuedCount >= $cat->issued_limit) {
+                $msg = "Issued limit ({$cat->issued_limit}) already reached for {$cat->name}. Cannot validate.";
+            }
+        }
+        if (isset($msg)) {
+            if (request()->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->withErrors(['ticket' => $msg]);
+        }
+
         $ticket->update(['status' => 'issued']);
         GenerateTicketQr::dispatch($ticket);
 
@@ -185,12 +221,15 @@ class AdminController extends Controller
             'category'    => $ticket->category?->name,
         ]);
 
+        if (request()->wantsJson()) {
+            return response()->json(['success' => true, 'status' => 'issued', 'message' => "Ticket {$ticket->public_code} validated."]);
+        }
         return back()->with('success', "Ticket {$ticket->public_code} validated. QR code and confirmation email will be sent shortly.");
     }
 
     public function rejectTicket(Ticket $ticket)
     {
-        abort_unless($ticket->status === 'pending_validation', 422);
+        abort_unless(in_array($ticket->status, ['pending_validation', 'hold']), 422);
 
         $ticket->load(['user', 'event', 'category']);
 
@@ -211,14 +250,69 @@ class AdminController extends Controller
 
         $event = Event::where('is_active', true)->first();
         $stillAvailable = $event
-            ? $event->categories()->where('is_active', true)->whereColumn('sold', '<', 'quota')->exists()
+            ? $event->categories()->where('is_active', true)->whereColumn('sold', '<', 'quota')
+                ->where(fn ($q) => $q->whereNull('issued_limit')->orWhereColumn('sold', '<', 'issued_limit'))
+                ->exists()
             : false;
 
         if ($stillAvailable) {
             Mail::to($ticket->user->email)->queue(new TicketRejected($ticket));
         }
 
+        if (request()->wantsJson()) {
+            return response()->json(['success' => true, 'status' => 'rejected', 'message' => "Ticket {$ticket->public_code} rejected."]);
+        }
         return back()->with('success', "Ticket {$ticket->public_code} rejected." . ($stillAvailable ? ' Rejection email sent.' : ' No email sent (sold out).'));
+    }
+
+    public function holdTicket(Ticket $ticket)
+    {
+        $ticket->update(['status' => 'hold']);
+
+        ActivityLogger::log('ticket_hold', "Ticket {$ticket->public_code} set to Hold for {$ticket->user?->name} ({$ticket->user?->email})", $ticket, [
+            'ticket_code' => $ticket->public_code,
+            'user_email'  => $ticket->user?->email,
+        ]);
+
+        if (request()->wantsJson()) {
+            return response()->json(['success' => true, 'status' => 'hold', 'message' => "Ticket {$ticket->public_code} moved to Hold."]);
+        }
+        return back()->with('success', "Ticket {$ticket->public_code} moved to Hold.");
+    }
+
+    public function ticketStatus(Ticket $ticket)
+    {
+        return response()->json(['status' => $ticket->status]);
+    }
+
+    public function declineReupload(Request $request, Ticket $ticket)
+    {
+        abort_unless(in_array($ticket->status, ['pending_validation', 'hold']), 422);
+        $adminNote = $request->filled('admin_note') ? trim($request->input('admin_note')) : null;
+
+        $ticket->load(['user', 'event', 'category']);
+
+        DB::transaction(function () use ($ticket) {
+            DB::table('ticket_categories')
+                ->where('id', $ticket->ticket_category_id)
+                ->where('sold', '>', 0)
+                ->decrement('sold');
+
+            $ticket->update(['status' => 'rejected']);
+        });
+
+        ActivityLogger::log('ticket_declined_reupload', "Declined (reupload) ticket for {$ticket->user?->name} ({$ticket->user?->email}) — {$ticket->category?->name}", $ticket, [
+            'ticket_code' => $ticket->public_code,
+            'user_email'  => $ticket->user?->email,
+            'category'    => $ticket->category?->name,
+        ]);
+
+        Mail::to($ticket->user->email)->queue(new TicketDeclinedReupload($ticket, $adminNote));
+
+        if (request()->wantsJson()) {
+            return response()->json(['success' => true, 'status' => 'rejected', 'message' => "Reupload email sent to {$ticket->user->email}."]);
+        }
+        return back()->with('success', "Ticket {$ticket->public_code} declined. Reupload email sent to {$ticket->user->email}.");
     }
 
     public function searchUsers(Request $request)
@@ -267,7 +361,10 @@ class AdminController extends Controller
     public function editEvent(Event $event)
     {
         $event->load('categories');
-        return view('admin.events.form', ['event' => $event, 'categories' => $event->categories()->orderBy('id')->get()]);
+        $categories = $event->categories()->orderBy('id')
+            ->withCount(['tickets as issued_count' => fn ($q) => $q->where('status', 'issued')])
+            ->get();
+        return view('admin.events.form', ['event' => $event, 'categories' => $categories]);
     }
 
     public function updateEvent(Request $request, Event $event)
@@ -361,6 +458,7 @@ class AdminController extends Controller
         return $request->validate([
             'name' => ['required', 'string', 'max:100', Rule::unique('ticket_categories')->where('event_id', $event->id)->ignore($category?->id)],
             'quota' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'issued_limit' => ['nullable', 'integer', 'min:1', 'max:1000000'],
             'max_per_order' => ['required', 'integer', 'in:1'],
             'display_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'batch_type' => ['required', 'string', 'in:normal,bazaar'],
@@ -381,6 +479,10 @@ class AdminController extends Controller
         $logs = ActivityLog::with('user')
             ->when($request->filled('action'), fn ($q) => $q->where('action', $request->input('action')))
             ->when($request->filled('admin'), fn ($q) => $q->where('user_id', $request->input('admin')))
+            ->when($request->filled('q'), function ($q) use ($request) {
+                $term = $request->string('q')->toString();
+                $q->where('description', 'like', "%{$term}%");
+            })
             ->latest()
             ->paginate(50)
             ->withQueryString();
@@ -394,9 +496,54 @@ class AdminController extends Controller
     public function settings()
     {
         $settings = [
-            'admin_wa_number' => Setting::get('admin_wa_number', ''),
+            'admin_wa_number'          => Setting::get('admin_wa_number', ''),
+            'require_ktp_verification' => Setting::get('require_ktp_verification', '1'),
+            'allow_ktp_reupload'       => Setting::get('allow_ktp_reupload', '1'),
         ];
         return view('admin.settings', compact('settings'));
+    }
+
+    public function blastKtpGateOpen(Request $request)
+    {
+        $preview = $request->boolean('preview');
+
+        if ($preview) {
+            $previewUser = $request->user();
+            Mail::to('traceursdump4@gmail.com')->queue(new KtpGateOpenBlast($previewUser));
+            return response()->json(['success' => true, 'count' => 0, 'preview' => true]);
+        }
+
+        $users = User::where('is_admin', false)
+            ->where(function ($q) {
+                $q->whereNull('ktp_status')->orWhere('ktp_status', 'unverified');
+            })
+            ->get();
+
+        foreach ($users as $user) {
+            Mail::to($user->email)->queue(new KtpGateOpenBlast($user));
+        }
+
+        ActivityLogger::log('blast_sent', "KTP gate open blast sent to {$users->count()} users");
+
+        return response()->json(['success' => true, 'count' => $users->count()]);
+    }
+
+    public function toggleKtpReupload(Request $request)
+    {
+        $current = Setting::get('allow_ktp_reupload', '1');
+        $new     = $current === '1' ? '0' : '1';
+        Setting::set('allow_ktp_reupload', $new);
+        ActivityLogger::log('settings_updated', 'KTP reupload toggled to ' . ($new === '1' ? 'ON' : 'OFF'));
+        return response()->json(['enabled' => $new === '1']);
+    }
+
+    public function toggleKtpGate(Request $request)
+    {
+        $current = Setting::get('require_ktp_verification', '1');
+        $new     = $current === '1' ? '0' : '1';
+        Setting::set('require_ktp_verification', $new);
+        ActivityLogger::log('settings_updated', 'KTP gate toggled to ' . ($new === '1' ? 'ON' : 'OFF'));
+        return response()->json(['enabled' => $new === '1']);
     }
 
     public function updateSettings(Request $request)

@@ -49,7 +49,9 @@
         }
     </style>
 
+    @if($ktpReuploadOn)
     @include('partials.ktp-reupload-modal')
+    @endif
 
     {{-- KTP Not Verified Modal --}}
     <div id="ktp-warning-modal" onclick="document.getElementById('ktp-warning-modal').style.display='none'" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,0.82);backdrop-filter:blur(6px)">
@@ -190,7 +192,10 @@ function checkTncScroll() {
     }
 }
 
-const _ktpVerified = {{ in_array(auth()->user()->ktp_status, ['verified', 'adjusted']) ? 'true' : 'false' }};
+const _ktpVerified = {{ (
+    (in_array(auth()->user()->ktp_status, ['verified', 'adjusted']) || !$ktpGateOn) &&
+    !(auth()->user()->ktp_status === 'unverified' && $ktpReuploadOn)
+) ? 'true' : 'false' }};
 
 function handleQueueEntry() {
     if (!_ktpVerified) {
@@ -204,7 +209,7 @@ function handleQueueEntry() {
     document.getElementById('tnc-modal').style.display = 'flex';
 }
 
-@if(is_null(auth()->user()->ktp_status))
+@if($ktpGateOn && is_null(auth()->user()->ktp_status))
 document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('ktp-warning-modal').style.display = 'flex';
 });
