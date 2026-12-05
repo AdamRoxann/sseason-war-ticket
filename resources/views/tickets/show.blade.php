@@ -45,8 +45,8 @@
 
             @elseif($ticket->status === 'hold')
                 <div class="rounded-2xl border border-amber-400/20 bg-amber-50/60 px-5 py-4">
-                    <p class="font-semibold text-amber-700">Tiket Sedang Dalam Pengecekan Ulang</p>
-                    <p class="mt-3 text-xs leading-relaxed text-amber-600">Bukti pembelian Anda sedang kami tinjau kembali oleh tim kami. Anda tidak perlu mendaftar ulang. Silakan tunggu konfirmasi melalui email atau cek kembali halaman ini secara berkala.</p>
+                    <p class="font-semibold text-amber-700">Pendaftaran Tiket Anda Sudah Kami Terima!</p>
+                    <p class="mt-3 text-xs leading-relaxed text-amber-600">Terima kasih, bukti pembelian Anda sudah masuk ke sistem kami dan sedang dalam proses pengecekan (maksimal 1x24 jam). Anda tidak perlu mendaftar ulang. Silakan cek halaman ini atau email Anda secara berkala untuk melihat tiket QR Anda.</p>
                     @php $wa = \App\Models\Setting::get('admin_wa_number', ''); @endphp
                     @if($wa)
                     <p class="mt-3 text-xs text-amber-600">Jika ada pertanyaan, silakan hubungi Admin WhatsApp kami di <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $wa) }}" class="font-semibold text-amber-700">{{ $wa }}</a>.</p>

@@ -209,7 +209,7 @@ function ktpNav(dir) {
         .then(function (r) { return r.json(); })
         .then(function (data) {
             if (idx !== _ktpIndex) return; // navigated again, discard
-            var liveStatus = data.ktp_status ?? '';
+            var liveStatus = data.ktp_status || '';
             if (liveStatus === _ktpItems[idx].status) return;
             _ktpItems[idx].status = liveStatus;
             _ktpBtns[idx].dataset.status = liveStatus;

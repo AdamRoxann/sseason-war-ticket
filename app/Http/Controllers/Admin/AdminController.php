@@ -32,7 +32,7 @@ class AdminController extends Controller
             'checked_in'         => Ticket::where('status', 'checked_in')->count(),
             'rejected'           => Ticket::where('status', 'rejected')->count(),
             'hold'               => Ticket::where('status', 'hold')->count(),
-            'resi_diterima'      => Ticket::whereIn('status', ['pending_validation', 'issued', 'checked_in', 'rejected'])->count(),
+            'resi_diterima'      => Ticket::whereIn('status', ['pending_validation', 'issued', 'checked_in', 'rejected', 'hold'])->count(),
         ];
 
         $recentTickets = Ticket::with(['user', 'category', 'event'])->latest()->limit(10)->get();
@@ -187,7 +187,10 @@ class AdminController extends Controller
                     $q->whereHas('user', fn ($u) => $u->where('ktp_status', $ktp));
                 }
             })
-            ->latest()->paginate(25)->withQueryString();
+            ->when($request->input('sort') === 'oldest',  fn ($q) => $q->oldest())
+            ->when($request->input('sort') === 'updated', fn ($q) => $q->latest('updated_at'))
+            ->when(!in_array($request->input('sort'), ['oldest','updated']), fn ($q) => $q->latest())
+            ->paginate(25)->withQueryString();
 
         return view('admin.tickets', compact('tickets'));
     }
