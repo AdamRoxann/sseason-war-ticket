@@ -21,6 +21,11 @@
             <option value="unverified" @selected(request('ktp_status') === 'unverified')>Unverified</option>
             <option value="pending"    @selected(request('ktp_status') === 'pending')>Pending</option>
         </select>
+        <select name="sort" class="form-input w-auto">
+            <option value="newest"  @selected(request('sort','newest') === 'newest')>Newest first</option>
+            <option value="oldest"  @selected(request('sort') === 'oldest')>Oldest first</option>
+            <option value="updated" @selected(request('sort') === 'updated')>Recently changed</option>
+        </select>
         <button class="rounded-xl bg-gold px-5 font-semibold text-olive">Search</button>
         <span class="self-center text-sm text-cream/50">{{ number_format($tickets->total()) }} result{{ $tickets->total() === 1 ? '' : 's' }}</span>
     </form>
@@ -367,10 +372,10 @@ function openProofModal(idx) {
     document.getElementById('img-modal-action-msg').textContent = '';
     if (item.status === 'pending_validation' || item.status === 'hold') {
         actions.style.display = 'flex';
-        // Hold & Reupload only make sense for pending_validation, not already-held tickets
+        // Hold button hidden when already on hold; Reupload always visible
         var holdOnly = item.status === 'hold';
         document.getElementById('proof-btn-hold').style.display    = holdOnly ? 'none' : '';
-        document.getElementById('proof-btn-reupload').style.display = holdOnly ? 'none' : '';
+        document.getElementById('proof-btn-reupload').style.display = '';
     } else {
         actions.style.display = 'none';
     }
@@ -398,7 +403,7 @@ function proofNav(dir) {
                 actions.style.display = 'flex';
                 var holdOnly = liveStatus === 'hold';
                 document.getElementById('proof-btn-hold').style.display     = holdOnly ? 'none' : '';
-                document.getElementById('proof-btn-reupload').style.display  = holdOnly ? 'none' : '';
+                document.getElementById('proof-btn-reupload').style.display  = '';
                 msg.textContent = '';
             } else {
                 actions.style.display = 'none';
