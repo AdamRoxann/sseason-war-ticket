@@ -63,12 +63,6 @@
                         @endif
                     @else
                         <a href="{{ route('ticket-war') }}" class="landing-button landing-button--primary">Ikut Ticket War</a>
-                        @if($hasBazaarTier)
-                            <form method="POST" action="{{ route('waiting-room.enter-manual') }}" style="display:contents">
-                                @csrf
-                                <button type="submit" class="landing-button landing-button--secondary">Registrasi Online Manual</button>
-                            </form>
-                        @endif
                         @if($userTicket)
                             <a href="{{ route('tickets.show', $userTicket) }}" class="landing-button landing-button--secondary">Tiket Saya</a>
                         @endif

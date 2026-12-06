@@ -18,6 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!video || !startButton || !form) return;
 
+    // Auto-start camera on page load
+    startButton.click();
+
     let stream         = null;
     let animationFrame = null;
     let processing     = false;
@@ -127,13 +130,32 @@ document.addEventListener('DOMContentLoaded', () => {
                 inversionAttempts: 'dontInvert',
             });
             if (code && code.data) {
-                stopCamera();
-                input.value = code.data;
-                verifyAndCheckIn(code.data);
+                if (window._scanMode === 'wristband') {
+                    handleWristbandScan(code.data);
+                } else {
+                    stopCamera();
+                    input.value = code.data;
+                    verifyAndCheckIn(code.data);
+                }
                 return;
             }
         }
         animationFrame = requestAnimationFrame(scanFrameLoop);
+    }
+
+    async function handleWristbandScan(value) {
+        const wbStep = typeof window._wbStep !== 'undefined' ? window._wbStep : 'ticket';
+        if (wbStep === 'ticket') {
+            document.getElementById('wb-ticket').value = value;
+            window._wbStep = 'wristband';
+            if (typeof window.updateStepLabel === 'function') window.updateStepLabel();
+            // Stop camera — staff must manually restart for wristband scan to avoid re-scanning ticket
+            stopCamera();
+        } else {
+            stopCamera();
+            document.getElementById('wb-wristband').value = value;
+            if (typeof window.linkWristband === 'function') window.linkWristband();
+        }
     }
 
     startButton.addEventListener('click', async () => {

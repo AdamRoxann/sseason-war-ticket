@@ -47,7 +47,8 @@
 
         <form method="POST" action="{{ route('admin.categories.store', $event) }}" class="mt-6 grid gap-3 rounded-2xl border border-gold/20 p-5 md:grid-cols-12" style="background:rgba(0,0,0,0.55)">
             @csrf
-            <div class="md:col-span-3"><label class="mb-1 block text-xs text-cream/60">Tier name</label><input class="form-input w-full" name="name" placeholder="Cat 1" required></div>
+            <div class="md:col-span-2"><label class="mb-1 block text-xs text-cream/60">Tier name</label><input class="form-input w-full" name="name" placeholder="Cat 1" required></div>
+            <div class="md:col-span-2"><label class="mb-1 block text-xs text-cream/60">Calling <span class="text-cream/35">(optional)</span></label><input class="form-input w-full" name="calling" placeholder="e.g. Nectar"></div>
             <div class="md:col-span-2"><label class="mb-1 block text-xs text-cream/60">Quota</label><input class="form-input w-full" type="number" min="1" name="quota" value="100" required></div>
             <div class="md:col-span-2"><label class="mb-1 block text-xs text-cream/60">Issued limit <span class="text-cream/35">(optional)</span></label><input class="form-input w-full" type="number" min="1" name="issued_limit" placeholder="e.g. 150"><p class="mt-1 text-xs text-cream/35">Soft cap — shows full when reached</p></div>
             <div class="md:col-span-2"><label class="mb-1 block text-xs text-cream/60">Color</label><input class="h-11 w-full rounded-lg border border-cream/20 p-1" style="background:rgba(0,0,0,0.65)" type="color" name="display_color" value="#D7BD72"></div>
@@ -68,7 +69,8 @@
             @forelse($categories as $category)
                 <form method="POST" action="{{ route('admin.categories.update', [$event, $category]) }}" class="grid gap-3 rounded-2xl border border-cream/10 p-5 md:grid-cols-12" style="background:rgba(0,0,0,0.55)">
                     @csrf @method('PUT')
-                    <div class="md:col-span-3"><label class="mb-1 block text-xs text-cream/60">Tier name</label><input class="form-input w-full" name="name" value="{{ $category->name }}" required></div>
+                    <div class="md:col-span-2"><label class="mb-1 block text-xs text-cream/60">Tier name</label><input class="form-input w-full" name="name" value="{{ $category->name }}" required></div>
+                    <div class="md:col-span-2"><label class="mb-1 block text-xs text-cream/60">Calling <span class="text-cream/35">(optional)</span></label><input class="form-input w-full" name="calling" value="{{ $category->calling }}" placeholder="e.g. Nectar"></div>
                     <div class="md:col-span-2"><label class="mb-1 block text-xs text-cream/60">Total quota</label><input class="form-input w-full" type="number" min="{{ max(1, $category->sold) }}" name="quota" value="{{ $category->quota }}" required><p class="mt-1 text-xs text-cream/45">{{ $category->sold }} sold</p></div>
                     <div class="md:col-span-2"><label class="mb-1 block text-xs text-cream/60">Issued limit <span class="text-cream/35">(optional)</span></label><input class="form-input w-full" type="number" min="1" name="issued_limit" value="{{ $category->issued_limit }}" placeholder="e.g. 150"><p class="mt-1 text-xs text-cream/35">Soft cap — shows full when reached<br>{{ $category->issued_count }} issued currently</p></div>
                     <div class="md:col-span-2"><label class="mb-1 block text-xs text-cream/60">Color</label><input class="h-11 w-full rounded-lg border border-cream/20 p-1" style="background:rgba(0,0,0,0.65)" type="color" name="display_color" value="{{ $category->display_color ?? '#D7BD72' }}"></div>
