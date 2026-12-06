@@ -197,7 +197,14 @@ class AdminController extends Controller
 
     public function validateTicket(Ticket $ticket)
     {
-        abort_unless(in_array($ticket->status, ['pending_validation', 'hold']), 422);
+        abort_unless(in_array($ticket->status, ['pending_validation', 'hold', 'rejected']), 422);
+
+        // Re-validating a rejected ticket: restore the sold count that was decremented on rejection
+        if ($ticket->status === 'rejected') {
+            DB::table('ticket_categories')
+                ->where('id', $ticket->ticket_category_id)
+                ->increment('sold');
+        }
 
         $ticket->load(['user', 'category']);
 
@@ -270,6 +277,13 @@ class AdminController extends Controller
 
     public function holdTicket(Ticket $ticket)
     {
+        // Re-holding a rejected ticket: restore the sold count decremented on rejection
+        if ($ticket->status === 'rejected') {
+            DB::table('ticket_categories')
+                ->where('id', $ticket->ticket_category_id)
+                ->increment('sold');
+        }
+
         $ticket->update(['status' => 'hold']);
 
         ActivityLogger::log('ticket_hold', "Ticket {$ticket->public_code} set to Hold for {$ticket->user?->name} ({$ticket->user?->email})", $ticket, [
@@ -290,16 +304,21 @@ class AdminController extends Controller
 
     public function declineReupload(Request $request, Ticket $ticket)
     {
-        abort_unless(in_array($ticket->status, ['pending_validation', 'hold']), 422);
+        abort_unless(in_array($ticket->status, ['pending_validation', 'hold', 'rejected']), 422);
         $adminNote = $request->filled('admin_note') ? trim($request->input('admin_note')) : null;
 
         $ticket->load(['user', 'event', 'category']);
 
-        DB::transaction(function () use ($ticket) {
-            DB::table('ticket_categories')
-                ->where('id', $ticket->ticket_category_id)
-                ->where('sold', '>', 0)
-                ->decrement('sold');
+        $alreadyRejected = $ticket->status === 'rejected';
+
+        DB::transaction(function () use ($ticket, $alreadyRejected) {
+            // Skip decrement if already rejected — sold was decremented on first rejection
+            if (!$alreadyRejected) {
+                DB::table('ticket_categories')
+                    ->where('id', $ticket->ticket_category_id)
+                    ->where('sold', '>', 0)
+                    ->decrement('sold');
+            }
 
             $ticket->update(['status' => 'rejected']);
         });

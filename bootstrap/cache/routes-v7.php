@@ -13,7 +13,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::AcflGEy8ywTYJAa1',
+            '_route' => 'generated::5S8xTxSEHH9mCqro',
           ),
           1 => NULL,
           2 => 
@@ -89,7 +89,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::PGgZ13FqoVNAhcp1',
+            '_route' => 'generated::lLfbR5o7sCagaOXr',
           ),
           1 => NULL,
           2 => 
@@ -125,7 +125,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::qaZ4WBW9HNoMMrgl',
+            '_route' => 'generated::fqTmqCnHlyY4uWLv',
           ),
           1 => NULL,
           2 => 
@@ -785,6 +785,26 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
+      '/admin/bazaar/wristband/lookup' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'admin.bazaar.wristband.lookup',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
       '/admin/gate' => 
       array (
         0 => 
@@ -869,7 +889,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::2SkJOaSEfFUVH2er',
+            '_route' => 'generated::VxVWubddugP6uNvi',
           ),
           1 => NULL,
           2 => 
@@ -1561,7 +1581,7 @@ app('router')->setCompiledRoutes(
   ),
   'attributes' => 
   array (
-    'generated::AcflGEy8ywTYJAa1' => 
+    'generated::5S8xTxSEHH9mCqro' => 
     array (
       'methods' => 
       array (
@@ -1589,8 +1609,8 @@ app('router')->setCompiledRoutes(
                     return response(\\Illuminate\\Support\\Facades\\View::file(\'/var/www/sseason-bloom-staging/vendor/laravel/framework/src/Illuminate/Foundation/Configuration\'.\'/../resources/health-up.blade.php\', [
                         \'exception\' => $exception,
                     ]), status: $exception ? 500 : 200);
-                }";s:5:"scope";s:54:"Illuminate\\Foundation\\Configuration\\ApplicationBuilder";s:4:"this";N;s:4:"self";s:32:"00000000000003720000000000000000";}}',
-        'as' => 'generated::AcflGEy8ywTYJAa1',
+                }";s:5:"scope";s:54:"Illuminate\\Foundation\\Configuration\\ApplicationBuilder";s:4:"this";N;s:4:"self";s:32:"00000000000003230000000000000000";}}',
+        'as' => 'generated::5S8xTxSEHH9mCqro',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1718,7 +1738,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::PGgZ13FqoVNAhcp1' => 
+    'generated::lLfbR5o7sCagaOXr' => 
     array (
       'methods' => 
       array (
@@ -1740,7 +1760,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::PGgZ13FqoVNAhcp1',
+        'as' => 'generated::lLfbR5o7sCagaOXr',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1794,7 +1814,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::qaZ4WBW9HNoMMrgl' => 
+    'generated::fqTmqCnHlyY4uWLv' => 
     array (
       'methods' => 
       array (
@@ -1816,7 +1836,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::qaZ4WBW9HNoMMrgl',
+        'as' => 'generated::fqTmqCnHlyY4uWLv',
       ),
       'fallback' => false,
       'defaults' => 
@@ -4200,6 +4220,45 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
+    'admin.bazaar.wristband.lookup' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'admin/bazaar/wristband/lookup',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+          2 => 'admin',
+        ),
+        'uses' => 'App\\Http\\Controllers\\Admin\\WristbandController@lookup',
+        'controller' => 'App\\Http\\Controllers\\Admin\\WristbandController@lookup',
+        'as' => 'admin.bazaar.wristband.lookup',
+        'namespace' => NULL,
+        'prefix' => '/admin',
+        'where' => 
+        array (
+        ),
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
     'admin.gate' => 
     array (
       'methods' => 
@@ -4354,7 +4413,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::2SkJOaSEfFUVH2er' => 
+    'generated::VxVWubddugP6uNvi' => 
     array (
       'methods' => 
       array (
@@ -4381,7 +4440,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 'Illuminate\\Foundation\\Http\\Middleware\\VerifyCsrfToken',
         ),
-        'as' => 'generated::2SkJOaSEfFUVH2er',
+        'as' => 'generated::VxVWubddugP6uNvi',
       ),
       'fallback' => false,
       'defaults' => 
@@ -4413,7 +4472,7 @@ app('router')->setCompiledRoutes(
                         $config,
                         $isProduction
                     ))($request, $path);
-                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"00000000000003c30000000000000000";}}',
+                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"00000000000003750000000000000000";}}',
         'as' => 'storage.local',
       ),
       'fallback' => false,
@@ -4446,7 +4505,7 @@ app('router')->setCompiledRoutes(
                         $config,
                         $isProduction
                     ))($request, $path);
-                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"00000000000003c50000000000000000";}}',
+                }";s:5:"scope";s:47:"Illuminate\\Filesystem\\FilesystemServiceProvider";s:4:"this";N;s:4:"self";s:32:"00000000000003770000000000000000";}}',
         'as' => 'storage.local.upload',
       ),
       'fallback' => false,

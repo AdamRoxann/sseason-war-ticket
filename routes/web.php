@@ -100,6 +100,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('/bazaar/verificator/generate-signup', [BazaarVerificatorController::class, 'generateSignup'])->name('bazaar.verificator.generate-signup');
     Route::get('/bazaar/wristband', [WristbandController::class, 'index'])->name('bazaar.wristband');
     Route::post('/bazaar/wristband/link', [WristbandController::class, 'link'])->name('bazaar.wristband.link');
+    Route::get('/bazaar/wristband/lookup', [WristbandController::class, 'lookup'])->name('bazaar.wristband.lookup');
     Route::get('/gate', [GateController::class, 'index'])->name('gate');
     Route::post('/gate/scan', [GateController::class, 'scan'])->name('gate.scan');
     Route::get('/gate/search', [GateController::class, 'search'])->name('gate.search');
