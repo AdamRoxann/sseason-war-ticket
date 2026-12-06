@@ -374,6 +374,7 @@ function openProofModal(idx) {
         actions.style.display = 'flex';
         document.getElementById('proof-btn-hold').style.display    = item.status === 'hold'     ? 'none' : '';
         document.getElementById('proof-btn-reupload').style.display = '';
+        // Reject button: hide if already rejected
         var rejectBtn = actions.querySelector('button[onclick*="proofReject"]');
         if (rejectBtn) rejectBtn.style.display = item.status === 'rejected' ? 'none' : '';
     } else {

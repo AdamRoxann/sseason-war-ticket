@@ -7,8 +7,12 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\LoadTestController;
 use App\Http\Controllers\OcrController;
 use App\Http\Controllers\TicketWarController;
+use App\Http\Controllers\BazaarSignupController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\BazaarCodeController;
+use App\Http\Controllers\Admin\BazaarVerificatorController;
+use App\Http\Controllers\Admin\WristbandController;
+use App\Http\Controllers\Admin\GateController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [TicketWarController::class, 'home'])->name('home');
@@ -49,6 +53,9 @@ if (app()->environment(['local', 'staging'])) {
         ->name('loadtest.session');
 }
 
+Route::get('/bazaar-signup/{code}', [BazaarSignupController::class, 'show'])->name('bazaar-signup.show');
+Route::post('/bazaar-signup/{code}', [BazaarSignupController::class, 'register'])->name('bazaar-signup.register')->middleware('throttle:5,1');
+
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/users', [AdminController::class, 'users'])->name('users');
@@ -87,4 +94,15 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('/settings/blast-ktp-open', [AdminController::class, 'blastKtpGateOpen'])->name('settings.blast-ktp-open');
     Route::get('/activity-logs', [AdminController::class, 'activityLogs'])->name('activity-logs');
     Route::get('/queue-stats', [AdminController::class, 'queueStats'])->name('queue-stats');
+    Route::get('/bazaar/verificator', [BazaarVerificatorController::class, 'index'])->name('bazaar.verificator');
+    Route::post('/bazaar/verificator/check-nik', [BazaarVerificatorController::class, 'checkNik'])->name('bazaar.verificator.check-nik');
+    Route::post('/bazaar/verificator/issue', [BazaarVerificatorController::class, 'issueToExisting'])->name('bazaar.verificator.issue');
+    Route::post('/bazaar/verificator/generate-signup', [BazaarVerificatorController::class, 'generateSignup'])->name('bazaar.verificator.generate-signup');
+    Route::get('/bazaar/wristband', [WristbandController::class, 'index'])->name('bazaar.wristband');
+    Route::post('/bazaar/wristband/link', [WristbandController::class, 'link'])->name('bazaar.wristband.link');
+    Route::get('/bazaar/wristband/lookup', [WristbandController::class, 'lookup'])->name('bazaar.wristband.lookup');
+    Route::get('/gate', [GateController::class, 'index'])->name('gate');
+    Route::post('/gate/scan', [GateController::class, 'scan'])->name('gate.scan');
+    Route::get('/gate/search', [GateController::class, 'search'])->name('gate.search');
+    Route::post('/gate/manual-checkin', [GateController::class, 'manualCheckIn'])->name('gate.manual-checkin');
 });

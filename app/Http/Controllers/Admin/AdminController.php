@@ -478,12 +478,13 @@ class AdminController extends Controller
     private function validateCategory(Request $request, Event $event, ?TicketCategory $category = null): array
     {
         return $request->validate([
-            'name' => ['required', 'string', 'max:100', Rule::unique('ticket_categories')->where('event_id', $event->id)->ignore($category?->id)],
-            'quota' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'name'         => ['required', 'string', 'max:100', Rule::unique('ticket_categories')->where('event_id', $event->id)->ignore($category?->id)],
+            'calling'      => ['nullable', 'string', 'max:100'],
+            'quota'        => ['required', 'integer', 'min:1', 'max:1000000'],
             'issued_limit' => ['nullable', 'integer', 'min:1', 'max:1000000'],
-            'max_per_order' => ['required', 'integer', 'in:1'],
-            'display_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'batch_type' => ['required', 'string', 'in:normal,bazaar'],
+            'max_per_order'=> ['required', 'integer', 'in:1'],
+            'display_color'=> ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'batch_type'   => ['required', 'string', 'in:normal,bazaar'],
         ]);
     }
 
