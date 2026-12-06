@@ -149,6 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('wb-ticket').value = value;
             window._wbStep = 'wristband';
             if (typeof window.updateStepLabel === 'function') window.updateStepLabel();
+            if (typeof window.onWbTicketScanned === 'function') window.onWbTicketScanned(value);
             // Stop camera — staff must manually restart for wristband scan to avoid re-scanning ticket
             stopCamera();
         } else {

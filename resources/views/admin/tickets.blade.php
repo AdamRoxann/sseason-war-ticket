@@ -138,9 +138,8 @@
                     </td>
                     <td class="p-4 text-xs">{{ $ticket->created_at->format('d M Y H:i') }}</td>
                     <td class="p-4">
-                        @if(in_array($ticket->status, ['pending_validation', 'hold']))
+                        @if(in_array($ticket->status, ['pending_validation', 'hold', 'rejected']))
                             <div style="display:flex;flex-direction:column;gap:0.4rem;min-width:120px">
-                                @if($ticket->status === 'pending_validation')
                                 <form method="POST" action="{{ route('admin.tickets.validate', $ticket) }}">
                                     @csrf
                                     <button style="width:100%;padding:0.35rem 0.75rem;border-radius:0.5rem;background:#16a34a;color:#fff;font-size:0.7rem;font-weight:600;border:none;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='#15803d'" onmouseout="this.style.background='#16a34a'">✓ Validate</button>
@@ -149,12 +148,13 @@
                                     style="width:100%;padding:0.35rem 0.75rem;border-radius:0.5rem;background:#d97706;color:#fff;font-size:0.7rem;font-weight:600;border:none;cursor:pointer;white-space:nowrap"
                                     onmouseover="this.style.background='#b45309'" onmouseout="this.style.background='#d97706'"
                                     onclick="openReuploadModal('{{ route('admin.tickets.decline-reupload', $ticket) }}')">↩ Reupload</button>
-                                @endif
-                                @if($ticket->status === 'pending_validation')
+                                @if($ticket->status !== 'hold')
                                 <form method="POST" action="{{ route('admin.tickets.hold', $ticket) }}">
                                     @csrf
                                     <button style="width:100%;padding:0.35rem 0.75rem;border-radius:0.5rem;background:#7c3aed;color:#fff;font-size:0.7rem;font-weight:600;border:none;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='#6d28d9'" onmouseout="this.style.background='#7c3aed'">Hold</button>
                                 </form>
+                                @endif
+                                @if($ticket->status !== 'rejected')
                                 <form method="POST" action="{{ route('admin.tickets.reject', $ticket) }}">
                                     @csrf
                                     <button style="width:100%;padding:0.35rem 0.75rem;border-radius:0.5rem;background:#b91c1c;color:#fff;font-size:0.7rem;font-weight:600;border:none;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='#991b1b'" onmouseout="this.style.background='#b91c1c'" onclick="return confirm('Reject this ticket permanently?')">✕ Reject</button>
@@ -367,15 +367,16 @@ function openProofModal(idx) {
     document.getElementById('img-modal-prev').style.display  = (_proofItems.length > 1) ? 'block' : 'none';
     document.getElementById('img-modal-next').style.display  = (_proofItems.length > 1) ? 'block' : 'none';
 
-    // Resi action buttons — for pending_validation and hold tickets
+    // Resi action buttons — for pending_validation, hold, and rejected tickets
     const actions = document.getElementById('img-modal-actions');
     document.getElementById('img-modal-action-msg').textContent = '';
-    if (item.status === 'pending_validation' || item.status === 'hold') {
+    if (item.status === 'pending_validation' || item.status === 'hold' || item.status === 'rejected') {
         actions.style.display = 'flex';
-        // Hold button hidden when already on hold; Reupload always visible
-        var holdOnly = item.status === 'hold';
-        document.getElementById('proof-btn-hold').style.display    = holdOnly ? 'none' : '';
+        document.getElementById('proof-btn-hold').style.display    = item.status === 'hold'     ? 'none' : '';
         document.getElementById('proof-btn-reupload').style.display = '';
+        // Reject button: hide if already rejected
+        var rejectBtn = actions.querySelector('button[onclick*="proofReject"]');
+        if (rejectBtn) rejectBtn.style.display = item.status === 'rejected' ? 'none' : '';
     } else {
         actions.style.display = 'none';
     }
@@ -399,11 +400,12 @@ function proofNav(dir) {
             _proofBtns[idx].dataset.status = liveStatus;
             var actions = document.getElementById('img-modal-actions');
             var msg = document.getElementById('img-modal-action-msg');
-            if (liveStatus === 'pending_validation' || liveStatus === 'hold') {
+            if (liveStatus === 'pending_validation' || liveStatus === 'hold' || liveStatus === 'rejected') {
                 actions.style.display = 'flex';
-                var holdOnly = liveStatus === 'hold';
-                document.getElementById('proof-btn-hold').style.display     = holdOnly ? 'none' : '';
-                document.getElementById('proof-btn-reupload').style.display  = '';
+                document.getElementById('proof-btn-hold').style.display    = liveStatus === 'hold'     ? 'none' : '';
+                document.getElementById('proof-btn-reupload').style.display = '';
+                var rejectBtn = actions.querySelector('button[onclick*="proofReject"]');
+                if (rejectBtn) rejectBtn.style.display = liveStatus === 'rejected' ? 'none' : '';
                 msg.textContent = '';
             } else {
                 actions.style.display = 'none';

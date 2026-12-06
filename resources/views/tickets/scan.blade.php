@@ -4,9 +4,9 @@
 <div class="mx-auto max-w-3xl py-8 sm:py-12">
     <div class="mb-8 text-center">
         <p class="text-xs font-semibold uppercase tracking-[.28em] text-gold">Event Operations</p>
-        <h1 class="mt-3 font-display text-5xl text-cream sm:text-6xl">QR Scanner</h1>
+        <h1 class="mt-3 font-display text-5xl text-cream sm:text-6xl">Helpdesk & Regist</h1>
         <p class="mx-auto mt-3 max-w-xl text-sm leading-6 text-cream/65">
-            Link wristbands to tickets.
+            Link wristbands to tickets. Search attendees manually.
         </p>
     </div>
 
@@ -16,15 +16,9 @@
         <dl id="result-details" class="hidden"></dl>
     </div>
 
-    <div id="wb-result" class="mb-4 hidden rounded-2xl border p-5" role="status" aria-live="polite">
-        <p id="wb-result-heading" class="font-semibold"></p>
-        <p id="wb-result-message" class="mt-1 text-sm"></p>
-        <dl id="wb-result-details" class="mt-4 hidden grid-cols-1 gap-3 border-t border-current/10 pt-4 text-sm sm:grid-cols-2"></dl>
-    </div>
-
     <div class="overflow-hidden rounded-3xl border border-gold/20 bg-olive/80 shadow-2xl shadow-black/20 backdrop-blur">
 
-        {{-- Camera section (shared) --}}
+        {{-- Camera section --}}
         <div class="border-b border-cream/10 p-5 sm:p-7">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -51,6 +45,13 @@
             <p id="camera-help" class="mt-3 text-xs leading-5 text-cream/45">
                 Camera scanning requires a supported browser and HTTPS (localhost is also allowed).
             </p>
+
+            {{-- Wristband link result --}}
+            <div id="wb-result" class="mt-4 hidden rounded-2xl border p-5" role="status" aria-live="polite">
+                <p id="wb-result-heading" class="font-semibold"></p>
+                <p id="wb-result-message" class="mt-1 text-sm"></p>
+                <dl id="wb-result-details" class="mt-4 hidden grid-cols-1 gap-3 border-t border-current/10 pt-4 text-sm sm:grid-cols-2"></dl>
+            </div>
         </div>
 
         {{-- Hidden check-in form (kept so scan.js can find its elements) --}}
@@ -62,7 +63,7 @@
 
         {{-- Wristband Linking section --}}
         <div id="section-wristband" class="p-5 sm:p-7">
-            <h2 class="text-lg font-semibold text-cream">Or enter codes manually</h2>
+            <h2 class="text-lg font-semibold text-cream">Link wristband</h2>
             <div class="mt-4 space-y-3">
                 <div>
                     <label class="block text-xs font-medium uppercase tracking-wider text-cream/55 mb-1">Step 1 — Ticket QR code</label>
@@ -70,6 +71,15 @@
                         placeholder="Scan or type ticket code"
                         class="w-full rounded-xl border border-cream/15 bg-black/20 px-4 py-3 text-sm text-cream font-mono outline-none transition placeholder:text-cream/30 focus:border-gold">
                 </div>
+
+                {{-- Ticket info panel (shows after step 1) --}}
+                <div id="wb-ticket-info" class="hidden rounded-xl border border-gold/30 bg-gold/5 px-4 py-3">
+                    <p id="wti-category" class="text-sm font-bold text-gold"></p>
+                    <p id="wti-name" class="mt-0.5 text-xs text-cream/70"></p>
+                    <p id="wti-wristband" class="mt-1 text-xs font-semibold"></p>
+                </div>
+                <div id="wb-ticket-error" class="hidden rounded-xl border border-rose-400/30 bg-rose-400/5 px-4 py-2 text-xs text-rose-300"></div>
+
                 <div>
                     <label class="block text-xs font-medium uppercase tracking-wider text-cream/55 mb-1">Step 2 — Wristband QR code</label>
                     <input id="wb-wristband" type="text" autocomplete="off" maxlength="128"
@@ -81,14 +91,77 @@
             </div>
         </div>
 
+        {{-- Manual Search section --}}
+        <div class="border-t border-cream/10 p-5 sm:p-7">
+            <h2 class="text-lg font-semibold text-cream">Manual search</h2>
+            <p class="mt-1 text-xs text-cream/45">Search by name, email, or NIK.</p>
+            <div class="mt-4 flex gap-2">
+                <input id="hd-query" type="text" autocomplete="off"
+                    placeholder="Name, email, or NIK…"
+                    class="form-input flex-1 text-sm">
+                <button type="button" onclick="hdSearch()"
+                    class="rounded-full bg-gold px-5 font-semibold text-olive text-sm">Search</button>
+            </div>
+            <p id="hd-msg" class="mt-2 text-sm font-semibold min-h-5"></p>
+
+            <div id="hd-result" class="hidden mt-4 rounded-2xl border border-cream/15 p-5 space-y-4" style="background:rgba(0,0,0,0.4)">
+                {{-- Name / email --}}
+                <div>
+                    <p id="hd-name" class="font-semibold text-cream text-base"></p>
+                    <p id="hd-email" class="text-sm text-cream/50"></p>
+                    <p id="hd-nik" class="text-xs text-cream/35 mt-0.5"></p>
+                </div>
+
+                {{-- Category (prominent) --}}
+                <div id="hd-category-row" class="hidden rounded-xl border border-gold/30 bg-gold/5 px-4 py-3">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-gold/55 mb-0.5">Tier / Kategori</p>
+                    <p id="hd-category" class="text-base font-bold text-gold"></p>
+                </div>
+
+                {{-- Status grid --}}
+                <div class="grid grid-cols-3 gap-3 text-center text-xs">
+                    <div class="rounded-xl border border-cream/10 p-3">
+                        <p class="text-cream/40 mb-1">Status</p>
+                        <p id="hd-ticket-status" class="font-semibold"></p>
+                    </div>
+                    <div class="rounded-xl border border-cream/10 p-3">
+                        <p class="text-cream/40 mb-1">QR Code</p>
+                        <p id="hd-qr-status" class="font-semibold"></p>
+                    </div>
+                    <div class="rounded-xl border border-cream/10 p-3">
+                        <p class="text-cream/40 mb-1">Wristband</p>
+                        <p id="hd-wb-status" class="font-semibold"></p>
+                    </div>
+                </div>
+
+                {{-- Link wristband (shown only when no wristband linked) --}}
+                <div id="hd-link-section" class="hidden space-y-2 border-t border-cream/10 pt-4">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-cream/50">Link Wristband</p>
+                    <div class="flex gap-2">
+                        <input id="hd-wb-input" type="text" autocomplete="off" maxlength="128"
+                            placeholder="Type or scan wristband QR"
+                            class="flex-1 rounded-xl border border-cream/15 bg-black/20 px-3 py-2.5 text-sm text-cream font-mono outline-none transition placeholder:text-cream/30 focus:border-gold">
+                        <button type="button" onclick="hdLinkWristband()"
+                            style="border-radius:9999px;padding:0.5rem 1.1rem;background:#d7bd72;color:#1a1a0e;font-size:0.8rem;font-weight:700;border:none;cursor:pointer;white-space:nowrap">Link</button>
+                        <button type="button" onclick="hdScanWristband()"
+                            style="border-radius:9999px;padding:0.5rem 1.1rem;background:rgba(215,189,114,0.12);color:#d7bd72;font-size:0.8rem;font-weight:700;border:1px solid rgba(215,189,114,0.35);cursor:pointer;white-space:nowrap">📷 Scan</button>
+                    </div>
+                    <p id="hd-link-msg" class="text-xs font-semibold min-h-4"></p>
+                </div>
+
+                <p id="hd-last-checkin" class="text-xs text-cream/40"></p>
+            </div>
+        </div>
+
     </div>
     <p class="mt-5 text-center text-xs text-cream/40">Only authenticated accounts can access this page. Actions are recorded against the ticket.</p>
 </div>
 
 <script>
 const CSRF = document.querySelector('meta[name="csrf-token"]').content;
-const WB_LINK_URL = '{{ route('admin.bazaar.wristband.link') }}';
-// _wbStep is kept on window so scan.js module can read it
+const WB_LINK_URL   = '{{ route('admin.bazaar.wristband.link') }}';
+const WB_LOOKUP_URL = '{{ route('admin.bazaar.wristband.lookup') }}';
+const HD_SEARCH_URL = '{{ route('admin.gate.search') }}';
 
 function updateStepLabel() {
     const lbl = document.getElementById('scan-step-label');
@@ -100,16 +173,57 @@ function updateStepLabel() {
     }
 }
 
-// Wristband keyboard nav
+// ── Ticket lookup (after step 1) ─────────────────────────────────────────────
+async function lookupTicket(code) {
+    const info  = document.getElementById('wb-ticket-info');
+    const errEl = document.getElementById('wb-ticket-error');
+    info.classList.add('hidden');
+    errEl.classList.add('hidden');
+    if (!code) return;
+    try {
+        const r = await fetch(WB_LOOKUP_URL + '?ticket_code=' + encodeURIComponent(code), {
+            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF }
+        });
+        const d = await r.json();
+        if (d.found) {
+            document.getElementById('wti-category').textContent  = d.category || '—';
+            document.getElementById('wti-name').textContent      = d.name + (d.email ? ' · ' + d.email : '');
+            const wbEl = document.getElementById('wti-wristband');
+            if (d.wristband) {
+                wbEl.textContent  = '⚠ Wristband sudah terhubung: ' + d.wristband;
+                wbEl.style.color  = '#fbbf24';
+            } else {
+                wbEl.textContent = '✓ Belum ada wristband';
+                wbEl.style.color = '#86efac';
+            }
+            info.classList.remove('hidden');
+            document.getElementById('wb-wristband').focus();
+        } else {
+            errEl.textContent = d.message || 'Tiket tidak ditemukan.';
+            errEl.classList.remove('hidden');
+        }
+    } catch {
+        errEl.textContent = 'Network error.';
+        errEl.classList.remove('hidden');
+    }
+}
+
+// Keyboard nav for wristband fields
 document.getElementById('wb-ticket').addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('wb-wristband').focus(); }
+    if (e.key === 'Enter') { e.preventDefault(); lookupTicket(this.value.trim()); }
+});
+document.getElementById('wb-ticket').addEventListener('blur', function() {
+    if (this.value.trim()) lookupTicket(this.value.trim());
 });
 document.getElementById('wb-wristband').addEventListener('keydown', function(e) {
     if (e.key === 'Enter') { e.preventDefault(); linkWristband(); }
 });
 
+// Called by scan.js after camera scans ticket QR in step 1
+window.onWbTicketScanned = lookupTicket;
+
 async function linkWristband() {
-    const ticket   = document.getElementById('wb-ticket').value.trim();
+    const ticket    = document.getElementById('wb-ticket').value.trim();
     const wristband = document.getElementById('wb-wristband').value.trim();
     const btn = document.getElementById('wb-submit');
     if (!ticket || !wristband) {
@@ -128,8 +242,11 @@ async function linkWristband() {
             showWbResult(true, d.message, { 'Attendee': d.ticket?.user, 'Email': d.ticket?.email, 'Ticket code': d.ticket?.code, 'Wristband QR': d.wristband_qr });
             document.getElementById('wb-ticket').value = '';
             document.getElementById('wb-wristband').value = '';
+            document.getElementById('wb-ticket-info').classList.add('hidden');
+            document.getElementById('wb-ticket-error').classList.add('hidden');
             window._wbStep = 'ticket';
             updateStepLabel();
+            if (typeof window._hdScanCallback === 'function') { window._hdScanCallback(); window._hdScanCallback = null; }
         } else {
             showWbResult(false, d.message || 'Gagal menghubungkan.', null);
         }
@@ -163,6 +280,134 @@ function showWbResult(success, message, details) {
         });
         dl.classList.remove('hidden');
     } else { dl.classList.add('hidden'); }
+}
+
+// ── Manual search ─────────────────────────────────────────────────────────────
+let _hdTicketCode = null;
+
+document.getElementById('hd-query').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); hdSearch(); }
+});
+document.getElementById('hd-wb-input').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); hdLinkWristband(); }
+});
+
+async function hdSearch() {
+    const q = document.getElementById('hd-query').value.trim();
+    if (!q) return;
+    const msg = document.getElementById('hd-msg');
+    msg.style.color = '#d7bd72'; msg.textContent = 'Mencari…';
+    document.getElementById('hd-result').classList.add('hidden');
+    _hdTicketCode = null;
+    try {
+        const r = await fetch(HD_SEARCH_URL + '?query=' + encodeURIComponent(q), {
+            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF }
+        });
+        const d = await r.json();
+        msg.textContent = '';
+        if (!d.found) { msg.style.color = '#f87171'; msg.textContent = d.message || 'Tidak ditemukan.'; return; }
+
+        document.getElementById('hd-name').textContent  = d.user.name;
+        document.getElementById('hd-email').textContent = d.user.email;
+        document.getElementById('hd-nik').textContent   = d.user.nik ? 'NIK: ' + d.user.nik : '';
+
+        if (d.ticket) {
+            _hdTicketCode = d.ticket.code;
+
+            // Category — prominent
+            const catRow = document.getElementById('hd-category-row');
+            if (d.ticket.category) {
+                document.getElementById('hd-category').textContent = d.ticket.category;
+                catRow.classList.remove('hidden');
+            } else {
+                catRow.classList.add('hidden');
+            }
+
+            let stateLabel, stateColor;
+            if (!d.last_direction)              { stateLabel = 'Belum masuk';  stateColor = '#fbbf24'; }
+            else if (d.last_direction === 'in') { stateLabel = 'Di dalam';    stateColor = '#86efac'; }
+            else                                { stateLabel = 'Sudah keluar'; stateColor = '#93c5fd'; }
+            document.getElementById('hd-ticket-status').textContent = stateLabel;
+            document.getElementById('hd-ticket-status').style.color = stateColor;
+            document.getElementById('hd-qr-status').textContent     = d.ticket.has_qr ? '✓ Ready' : '✗ None';
+            document.getElementById('hd-qr-status').style.color     = d.ticket.has_qr ? '#86efac' : '#f87171';
+        } else {
+            _hdTicketCode = null;
+            document.getElementById('hd-category-row').classList.add('hidden');
+            document.getElementById('hd-ticket-status').textContent = 'No ticket';
+            document.getElementById('hd-ticket-status').style.color = '#f87171';
+            document.getElementById('hd-qr-status').textContent     = '—';
+            document.getElementById('hd-qr-status').style.color     = '';
+        }
+
+        const hasWristband = !!d.wristband;
+        document.getElementById('hd-wb-status').textContent = hasWristband ? '✓ Linked' : '✗ None';
+        document.getElementById('hd-wb-status').style.color = hasWristband ? '#86efac' : '#f87171';
+
+        // Show link section only when ticket exists and no wristband yet
+        const linkSection = document.getElementById('hd-link-section');
+        if (_hdTicketCode && !hasWristband) {
+            document.getElementById('hd-wb-input').value = '';
+            document.getElementById('hd-link-msg').textContent = '';
+            linkSection.classList.remove('hidden');
+        } else {
+            linkSection.classList.add('hidden');
+        }
+
+        const lastEl = document.getElementById('hd-last-checkin');
+        lastEl.textContent = d.last_direction
+            ? 'Last: ' + d.last_direction + ' at ' + d.last_checkin_at
+            : 'No check-in history';
+
+        document.getElementById('hd-result').classList.remove('hidden');
+    } catch { msg.style.color = '#f87171'; msg.textContent = 'Error.'; }
+}
+
+async function hdLinkWristband() {
+    const wristbandQr = document.getElementById('hd-wb-input').value.trim();
+    const msgEl = document.getElementById('hd-link-msg');
+    if (!_hdTicketCode || !wristbandQr) {
+        msgEl.style.color = '#f87171'; msgEl.textContent = 'Scan atau masukkan wristband QR terlebih dahulu.';
+        return;
+    }
+    msgEl.style.color = '#d7bd72'; msgEl.textContent = 'Menghubungkan…';
+    try {
+        const r = await fetch(WB_LINK_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
+            body: JSON.stringify({ ticket_code: _hdTicketCode, wristband_qr: wristbandQr }),
+        });
+        const d = await r.json();
+        if (d.success) {
+            msgEl.style.color = '#86efac'; msgEl.textContent = '✓ ' + d.message;
+            document.getElementById('hd-wb-status').textContent = '✓ Linked';
+            document.getElementById('hd-wb-status').style.color = '#86efac';
+            document.getElementById('hd-link-section').classList.add('hidden');
+            showWbResult(true, d.message, { 'Attendee': d.ticket?.user, 'Ticket code': d.ticket?.code, 'Wristband QR': d.wristband_qr });
+        } else {
+            msgEl.style.color = '#f87171'; msgEl.textContent = '✗ ' + (d.message || 'Gagal.');
+        }
+    } catch {
+        msgEl.style.color = '#f87171'; msgEl.textContent = 'Network error.';
+    }
+}
+
+function hdScanWristband() {
+    if (!_hdTicketCode) return;
+    // Pre-fill the wristband-link section at the top with this ticket
+    document.getElementById('wb-ticket').value = _hdTicketCode;
+    document.getElementById('wb-wristband').value = '';
+    document.getElementById('wb-ticket-info').classList.add('hidden');
+    document.getElementById('wb-ticket-error').classList.add('hidden');
+    window._wbStep = 'wristband';
+    updateStepLabel();
+    // Start camera if not running
+    const startBtn = document.getElementById('start-camera');
+    if (!startBtn.disabled) startBtn.click();
+    // Scroll to camera
+    document.querySelector('.overflow-hidden.rounded-3xl').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // After linking via camera, refresh the search result
+    window._hdScanCallback = function() { hdSearch(); };
 }
 
 window._scanMode = 'wristband';

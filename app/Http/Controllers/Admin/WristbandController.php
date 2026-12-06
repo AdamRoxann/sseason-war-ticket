@@ -14,6 +14,38 @@ class WristbandController extends Controller
         return view('admin.bazaar.wristband');
     }
 
+    public function lookup(Request $request)
+    {
+        $request->validate(['ticket_code' => ['required', 'string']]);
+
+        $raw = trim($request->ticket_code);
+        $path = parse_url($raw, PHP_URL_PATH);
+        $identifier = $path ? basename(rtrim($path, '/')) : $raw;
+
+        $ticket = Ticket::with(['user', 'category'])
+            ->when(ctype_digit($identifier),
+                fn ($q) => $q->whereKey((int) $identifier),
+                fn ($q) => $q->where('public_code', $identifier)
+            )
+            ->whereIn('status', ['issued', 'checked_in'])
+            ->first();
+
+        if (!$ticket) {
+            return response()->json(['found' => false, 'message' => 'Tiket tidak ditemukan atau belum valid.']);
+        }
+
+        $wristband = Wristband::where('ticket_id', $ticket->id)->first();
+
+        return response()->json([
+            'found'     => true,
+            'name'      => $ticket->user?->name,
+            'email'     => $ticket->user?->email,
+            'category'  => $ticket->category?->full_label,
+            'status'    => $ticket->status,
+            'wristband' => $wristband ? $wristband->qr_code : null,
+        ]);
+    }
+
     public function link(Request $request)
     {
         $request->validate([
