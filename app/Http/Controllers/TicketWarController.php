@@ -421,7 +421,7 @@ class TicketWarController extends Controller
             'ticket_code' => $ticket->public_code,
             'attendee' => $ticket->user?->name ?? 'Unknown attendee',
             'event' => $ticket->event?->name,
-            'category' => $ticket->category?->name,
+            'category' => $ticket->category?->full_label,
             'ticket_status' => $ticket->status,
             'checked_in_at' => $ticket->checked_in_at?->timezone('Asia/Jakarta')->format('d M Y, H:i:s').' WIB',
         ];
