@@ -14,10 +14,14 @@ use App\Models\Ticket;
 use App\Models\TicketCategory;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use Endroid\QrCode\Builder\Builder;
+use Endroid\QrCode\Writer\PngWriter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
@@ -37,7 +41,20 @@ class AdminController extends Controller
 
         $recentTickets = Ticket::with(['user', 'category', 'event'])->latest()->limit(10)->get();
 
-        return view('admin.dashboard', compact('stats', 'recentTickets'));
+        $wristbandStats = DB::table('ticket_categories as tc')
+            ->leftJoin('tickets as t', function ($join) {
+                $join->on('t.ticket_category_id', '=', 'tc.id')
+                     ->whereIn('t.status', ['issued', 'checked_in']);
+            })
+            ->leftJoin('wristbands as w', 'w.ticket_id', '=', 't.id')
+            ->select('tc.id', 'tc.name', 'tc.calling',
+                DB::raw('COUNT(DISTINCT t.id) as ticket_count'),
+                DB::raw('COUNT(DISTINCT w.id) as linked_count'))
+            ->groupBy('tc.id', 'tc.name', 'tc.calling')
+            ->orderBy('tc.id')
+            ->get();
+
+        return view('admin.dashboard', compact('stats', 'recentTickets', 'wristbandStats'));
     }
 
     public function users(Request $request)
@@ -172,7 +189,7 @@ class AdminController extends Controller
 
     public function tickets(Request $request)
     {
-        $tickets = Ticket::with(['user', 'event', 'category'])
+        $tickets = Ticket::with(['user', 'event', 'category', 'wristband'])
             ->when($request->filled('q'), function ($query) use ($request) {
                 $term = $request->string('q')->toString();
                 $query->where(fn ($q) => $q->where('public_code', 'like', "%{$term}%")
@@ -187,9 +204,11 @@ class AdminController extends Controller
                     $q->whereHas('user', fn ($u) => $u->where('ktp_status', $ktp));
                 }
             })
-            ->when($request->input('sort') === 'oldest',  fn ($q) => $q->oldest())
-            ->when($request->input('sort') === 'updated', fn ($q) => $q->latest('updated_at'))
-            ->when(!in_array($request->input('sort'), ['oldest','updated']), fn ($q) => $q->latest())
+            ->when($request->input('sort') === 'oldest',             fn ($q) => $q->oldest())
+            ->when($request->input('sort') === 'updated',            fn ($q) => $q->latest('updated_at'))
+            ->when($request->input('sort') === 'wristband_linked',   fn ($q) => $q->orderByRaw('EXISTS (SELECT 1 FROM wristbands WHERE wristbands.ticket_id = tickets.id AND wristbands.ticket_id IS NOT NULL) DESC, tickets.created_at DESC'))
+            ->when($request->input('sort') === 'wristband_unlinked', fn ($q) => $q->orderByRaw('EXISTS (SELECT 1 FROM wristbands WHERE wristbands.ticket_id = tickets.id AND wristbands.ticket_id IS NOT NULL) ASC, tickets.created_at DESC'))
+            ->when(!in_array($request->input('sort'), ['oldest','updated','wristband_linked','wristband_unlinked']), fn ($q) => $q->latest())
             ->paginate(25)->withQueryString();
 
         return view('admin.tickets', compact('tickets'));
@@ -300,6 +319,35 @@ class AdminController extends Controller
     public function ticketStatus(Ticket $ticket)
     {
         return response()->json(['status' => $ticket->status]);
+    }
+
+    public function unlinkTicket(Ticket $ticket)
+    {
+        $ticket->load(['user', 'category', 'wristband']);
+
+        DB::transaction(function () use ($ticket) {
+            // Sold count was decremented on rejection already; only decrement for active statuses
+            if (!in_array($ticket->status, ['rejected'])) {
+                DB::table('ticket_categories')
+                    ->where('id', $ticket->ticket_category_id)
+                    ->where('sold', '>', 0)
+                    ->decrement('sold');
+            }
+
+            if ($ticket->wristband) {
+                $ticket->wristband->update(['ticket_id' => null, 'user_id' => null, 'linked_at' => null]);
+            }
+
+            $ticket->delete();
+        });
+
+        ActivityLogger::log('ticket_unlinked', "Ticket {$ticket->public_code} unlinked from {$ticket->user?->name} ({$ticket->user?->email}) — {$ticket->category?->name}", $ticket, [
+            'ticket_code' => $ticket->public_code,
+            'user_email'  => $ticket->user?->email,
+            'status_was'  => $ticket->status,
+        ]);
+
+        return back()->with('success', "Ticket {$ticket->public_code} unlinked from {$ticket->user?->name}.");
     }
 
     public function declineReupload(Request $request, Ticket $ticket)
@@ -580,5 +628,73 @@ class AdminController extends Controller
         ActivityLogger::log('settings_updated', 'Updated admin settings', null, ['admin_wa_number' => $data['admin_wa_number'] ?? null]);
 
         return back()->with('success', 'Settings saved.');
+    }
+
+    public function manualRegisterAttendee(Request $request)
+    {
+        $request->validate([
+            'name'        => ['required', 'string', 'max:255'],
+            'email'       => ['nullable', 'email', 'max:255', 'unique:users'],
+            'nik'         => ['nullable', 'digits:16'],
+            'category_id' => ['required', 'exists:ticket_categories,id'],
+            'ktp_image'   => ['nullable', 'string'],
+        ]);
+
+        $email = $request->email ?: 'manual_' . Str::random(12) . '@sseason.local';
+
+        $idProofPath = null;
+        if ($request->ktp_image) {
+            $base64 = preg_replace('/^data:image\/\w+;base64,/', '', $request->ktp_image);
+            $data   = base64_decode($base64);
+            if ($data) {
+                $filename    = 'ktp/manual_' . Str::random(16) . '.jpg';
+                Storage::disk('public')->put($filename, $data);
+                $idProofPath = $filename;
+            }
+        }
+
+        $category = TicketCategory::findOrFail($request->category_id);
+        $event    = Event::where('is_active', true)->first();
+
+        $user = User::create([
+            'name'          => $request->name,
+            'email'         => $email,
+            'password'      => Hash::make(Str::random(24)),
+            'nik'           => $request->nik ?: null,
+            'id_proof_path' => $idProofPath,
+            'ktp_status'    => $idProofPath ? 'verified' : null,
+        ]);
+
+        $ticket = Ticket::create([
+            'event_id'           => $event->id,
+            'ticket_category_id' => $category->id,
+            'user_id'            => $user->id,
+            'public_code'        => (string) Str::uuid(),
+            'status'             => 'issued',
+            'registration_type'  => 'normal',
+        ]);
+
+        ActivityLogger::log('manual_register', "Manual registration: {$user->name} — {$category->name}", $ticket, [
+            'email'    => $email,
+            'category' => $category->name,
+        ]);
+
+        $qrResult = (new Builder(
+            writer: new PngWriter(),
+            data: $ticket->public_code,
+            size: 300,
+            margin: 10,
+        ))->build();
+
+        $qrDataUri = 'data:image/png;base64,' . base64_encode($qrResult->getString());
+
+        return response()->json([
+            'success'     => true,
+            'ticket_code' => $ticket->public_code,
+            'user'        => $user->name,
+            'email'       => $user->email,
+            'category'    => $category->full_label,
+            'qr_data_uri' => $qrDataUri,
+        ]);
     }
 }

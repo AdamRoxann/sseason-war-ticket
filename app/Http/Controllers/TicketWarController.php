@@ -375,7 +375,8 @@ class TicketWarController extends Controller
 
     public function scanPage()
     {
-        return view('tickets.scan');
+        $categories = \App\Models\TicketCategory::orderBy('id')->get(['id', 'name', 'calling']);
+        return view('tickets.scan', compact('categories'));
     }
 
     public function checkIn(Request $request)

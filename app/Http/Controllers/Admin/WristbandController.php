@@ -46,6 +46,22 @@ class WristbandController extends Controller
         ]);
     }
 
+    public function unlinkFromTicket(Ticket $ticket)
+    {
+        $wristband = Wristband::where('ticket_id', $ticket->id)->first();
+
+        if (!$wristband) {
+            return back()->with('error', 'Wristband tidak ditemukan untuk tiket ini.');
+        }
+
+        $qr = $wristband->qr_code;
+        $wristband->update(['ticket_id' => null, 'user_id' => null, 'linked_at' => null]);
+
+        ActivityLogger::log('wristband_unlinked', "Wristband {$qr} unlinked from ticket {$ticket->public_code} ({$ticket->user?->name})", $ticket, ['wristband_qr' => $qr]);
+
+        return back()->with('success', "Wristband {$qr} berhasil di-unlink dari tiket {$ticket->public_code}.");
+    }
+
     public function link(Request $request)
     {
         $request->validate([

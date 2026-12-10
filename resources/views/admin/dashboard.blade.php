@@ -66,6 +66,56 @@
             <p class="mt-2 font-display text-4xl text-purple-400">{{ number_format($stats['hold']) }}</p>
         </div>
     </div>
+    {{-- Wristband linked by tier --}}
+    <div class="mt-8 rounded-2xl border border-gold/20 p-6" style="background:rgba(0,0,0,0.55)">
+        <p class="text-xs uppercase tracking-widest text-gold mb-4">Wristband Linked by Tier</p>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="text-left text-xs text-cream/50 border-b border-cream/10">
+                        <th class="pb-2 font-normal">Category</th>
+                        <th class="pb-2 font-normal text-right">Tickets</th>
+                        <th class="pb-2 font-normal text-right">Linked</th>
+                        <th class="pb-2 font-normal text-right">Not linked</th>
+                        <th class="pb-2 pl-4 font-normal">Progress</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($wristbandStats as $row)
+                    @php
+                        $pct      = $row->ticket_count > 0 ? round($row->linked_count / $row->ticket_count * 100) : 0;
+                        $unlinked = $row->ticket_count - $row->linked_count;
+                        $label    = $row->calling ? $row->calling . ' — ' . $row->name : $row->name;
+                    @endphp
+                    <tr class="border-b border-cream/5 last:border-0">
+                        <td class="py-3 pr-4 font-medium text-cream/90">{{ $label }}</td>
+                        <td class="py-3 text-right text-cream/60">{{ number_format($row->ticket_count) }}</td>
+                        <td class="py-3 text-right font-semibold text-gold">{{ number_format($row->linked_count) }}</td>
+                        <td class="py-3 text-right {{ $unlinked > 0 ? 'text-amber-400/70' : 'text-cream/30' }}">{{ number_format($unlinked) }}</td>
+                        <td class="py-3 pl-4 w-36">
+                            <div class="flex items-center gap-2">
+                                <div class="flex-1 rounded-full bg-cream/10 h-1.5 overflow-hidden">
+                                    <div class="h-full rounded-full bg-gold" style="width:{{ $pct }}%"></div>
+                                </div>
+                                <span class="text-xs text-cream/40 w-8 text-right">{{ $pct }}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+                <tfoot>
+                    <tr class="border-t border-cream/15">
+                        <td class="pt-3 text-xs text-cream/40">Total</td>
+                        <td class="pt-3 text-right text-xs text-cream/40">{{ number_format($wristbandStats->sum('ticket_count')) }}</td>
+                        <td class="pt-3 text-right text-xs font-semibold text-gold">{{ number_format($wristbandStats->sum('linked_count')) }}</td>
+                        <td class="pt-3 text-right text-xs text-amber-400/70">{{ number_format($wristbandStats->sum('ticket_count') - $wristbandStats->sum('linked_count')) }}</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
     <div class="mt-8 flex flex-wrap gap-3">
         <a class="rounded-full bg-gold px-5 py-3 font-semibold text-olive" href="{{ route('admin.users') }}">View all users</a>
         <a class="rounded-full border border-gold/50 px-5 py-3 font-semibold text-gold" href="{{ route('admin.tickets') }}">View all tickets / QR codes</a>
