@@ -79,8 +79,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('/tickets/{ticket}/decline-reupload', [AdminController::class, 'declineReupload'])->name('tickets.decline-reupload');
     Route::post('/tickets/{ticket}/hold', [AdminController::class, 'holdTicket'])->name('tickets.hold');
     Route::get('/tickets/{ticket}/status', [AdminController::class, 'ticketStatus'])->name('tickets.status');
+    Route::delete('/tickets/{ticket}/unlink', [AdminController::class, 'unlinkTicket'])->name('tickets.unlink');
     Route::get('/scan', [TicketWarController::class, 'scanPage'])->name('scan');
     Route::post('/scan/check-in', [TicketWarController::class, 'checkIn'])->middleware('throttle:120,1')->name('scan.check-in');
+    Route::post('/scan/manual-register', [AdminController::class, 'manualRegisterAttendee'])->name('scan.manual-register');
     Route::get('/users/search', [AdminController::class, 'searchUsers'])->name('users.search');
     Route::get('/bazaar-codes', [BazaarCodeController::class, 'index'])->name('bazaar-codes.index');
     Route::post('/bazaar-codes', [BazaarCodeController::class, 'store'])->name('bazaar-codes.store');
@@ -101,8 +103,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/bazaar/wristband', [WristbandController::class, 'index'])->name('bazaar.wristband');
     Route::post('/bazaar/wristband/link', [WristbandController::class, 'link'])->name('bazaar.wristband.link');
     Route::get('/bazaar/wristband/lookup', [WristbandController::class, 'lookup'])->name('bazaar.wristband.lookup');
+    Route::post('/tickets/{ticket}/unlink-wristband', [WristbandController::class, 'unlinkFromTicket'])->name('tickets.unlink-wristband');
     Route::get('/gate', [GateController::class, 'index'])->name('gate');
     Route::post('/gate/scan', [GateController::class, 'scan'])->name('gate.scan');
     Route::get('/gate/search', [GateController::class, 'search'])->name('gate.search');
     Route::post('/gate/manual-checkin', [GateController::class, 'manualCheckIn'])->name('gate.manual-checkin');
+    Route::get('/gate/check-wristband', [GateController::class, 'checkWristband'])->name('gate.check-wristband');
+    Route::get('/gate/checkin-count', [GateController::class, 'checkinCount'])->name('gate.checkin-count');
+    Route::post('/gate/walkin-checkin', [GateController::class, 'walkinCheckIn'])->name('gate.walkin-checkin');
 });

@@ -46,14 +46,33 @@
             </div>
             <div>
                 <label class="mb-1 block text-xs text-cream/60">Password</label>
-                <input name="password" type="password" class="form-input w-full" required>
+                <div style="position:relative">
+                    <input id="pw" name="password" type="password" class="form-input w-full" style="padding-right:2.75rem" required>
+                    <button type="button" onclick="togglePw('pw','eye1')" tabindex="-1" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:rgba(244,236,215,0.4);padding:0;line-height:1">
+                        <svg id="eye1" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
             </div>
             <div>
                 <label class="mb-1 block text-xs text-cream/60">Konfirmasi password</label>
-                <input name="password_confirmation" type="password" class="form-input w-full" required>
+                <div style="position:relative">
+                    <input id="pw2" name="password_confirmation" type="password" class="form-input w-full" style="padding-right:2.75rem" required>
+                    <button type="button" onclick="togglePw('pw2','eye2')" tabindex="-1" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:rgba(244,236,215,0.4);padding:0;line-height:1">
+                        <svg id="eye2" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
             </div>
             <button type="submit" class="w-full rounded-full bg-gold py-3 font-semibold text-olive">Daftar & Dapatkan Tiket</button>
         </form>
     </div>
 </div>
+<script>
+function togglePw(inputId, iconId) {
+    const input = document.getElementById(inputId);
+    const icon  = document.getElementById(iconId);
+    const show  = input.type === 'password';
+    input.type  = show ? 'text' : 'password';
+    icon.style.color = show ? 'rgba(244,236,215,0.75)' : 'rgba(244,236,215,0.4)';
+}
+</script>
 @endsection

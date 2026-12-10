@@ -54,6 +54,7 @@
                     </div>
                     <img id="v-resi-cam-preview" src="" alt="" class="hidden absolute inset-0 h-full w-full object-contain bg-black">
                     <button type="button" id="v-resi-retake" onclick="retakeResi()" class="hidden absolute top-2 right-2 rounded-full bg-black/60 px-3 py-1 text-xs text-cream/80 border border-cream/20">↺ Retake</button>
+                    <button type="button" id="v-resi-swap" onclick="swapResiCamera()" class="absolute top-2 left-2 rounded-full bg-black/60 px-3 py-1 text-xs text-cream/80 border border-cream/20">⇄ Swap</button>
                 </div>
                 <button type="button" id="v-resi-capture" onclick="captureResi()" class="mt-2 w-full rounded-full bg-gold/20 border border-gold/40 py-2 text-sm font-semibold text-gold">📷 Capture Resi</button>
             </div>
@@ -78,6 +79,7 @@
                     </div>
                     <img id="v-ktp-preview" src="" alt="" class="hidden absolute inset-0 h-full w-full object-contain bg-black">
                     <button type="button" id="v-ktp-retake" onclick="retakeKtp()" class="hidden absolute top-2 right-2 rounded-full bg-black/60 px-3 py-1 text-xs text-cream/80 border border-cream/20">↺ Retake</button>
+                    <button type="button" id="v-ktp-swap" onclick="swapKtpCamera()" class="absolute top-2 left-2 rounded-full bg-black/60 px-3 py-1 text-xs text-cream/80 border border-cream/20">⇄ Swap</button>
                 </div>
                 <button type="button" id="v-ktp-capture" onclick="captureKtp()" class="mt-2 w-full rounded-full bg-gold/20 border border-gold/40 py-2 text-sm font-semibold text-gold">📷 Capture KTP</button>
             </div>
@@ -156,6 +158,7 @@
 // Resi camera
 let _resiStream = null;
 let _resiMode = 'cam';
+let _resiFacingMode = 'environment';
 const _resiCanvas = document.createElement('canvas');
 
 function setResiMode(mode) {
@@ -174,7 +177,7 @@ function startResiCamera() {
         document.getElementById('v-resi-cam-placeholder').querySelector('span').textContent = 'Kamera tidak tersedia';
         return;
     }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: _resiFacingMode } }, audio: false })
         .then(stream => {
             _resiStream = stream;
             const vid = document.getElementById('v-resi-video');
@@ -183,6 +186,12 @@ function startResiCamera() {
         }).catch(() => {
             document.getElementById('v-resi-cam-placeholder').querySelector('span').textContent = 'Kamera tidak tersedia';
         });
+}
+
+function swapResiCamera() {
+    _resiFacingMode = _resiFacingMode === 'environment' ? 'user' : 'environment';
+    if (_resiStream) { _resiStream.getTracks().forEach(t => t.stop()); _resiStream = null; }
+    startResiCamera();
 }
 
 function captureResi() {
@@ -217,6 +226,7 @@ function retakeResi() {
 // KTP camera + file
 let _ktpStream = null;
 let _ktpMode = 'cam';
+let _ktpFacingMode = 'environment';
 const _ktpCanvas = document.createElement('canvas');
 
 function setKtpMode(mode) {
@@ -236,7 +246,7 @@ function startKtpCamera() {
         document.getElementById('v-ktp-cam-placeholder').querySelector('span').textContent = 'Kamera tidak tersedia';
         return;
     }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: _ktpFacingMode } }, audio: false })
         .then(stream => {
             _ktpStream = stream;
             const vid = document.getElementById('v-ktp-video');
@@ -245,6 +255,12 @@ function startKtpCamera() {
         }).catch(() => {
             document.getElementById('v-ktp-cam-placeholder').querySelector('span').textContent = 'Kamera tidak tersedia';
         });
+}
+
+function swapKtpCamera() {
+    _ktpFacingMode = _ktpFacingMode === 'environment' ? 'user' : 'environment';
+    if (_ktpStream) { _ktpStream.getTracks().forEach(t => t.stop()); _ktpStream = null; }
+    startKtpCamera();
 }
 
 function captureKtp() {

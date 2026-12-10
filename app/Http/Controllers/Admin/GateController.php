@@ -3,17 +3,92 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\ActivityLogger;
+use App\Models\Event;
 use App\Models\Ticket;
+use App\Models\TicketCategory;
 use App\Models\TicketCheckin;
 use App\Models\User;
 use App\Models\Wristband;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 
 class GateController extends Controller
 {
     public function index()
     {
-        return view('admin.gate');
+        $categories = TicketCategory::orderBy('id')->get(['id', 'name', 'calling']);
+        return view('admin.gate', compact('categories'));
+    }
+
+    public function checkinCount()
+    {
+        $total = TicketCheckin::where('direction', 'in')
+            ->whereDate('created_at', today())
+            ->count();
+
+        $byTier = TicketCheckin::where('ticket_checkins.direction', 'in')
+            ->whereDate('ticket_checkins.created_at', today())
+            ->join('tickets', 'ticket_checkins.ticket_id', '=', 'tickets.id')
+            ->join('ticket_categories', 'tickets.ticket_category_id', '=', 'ticket_categories.id')
+            ->selectRaw('ticket_categories.name, ticket_categories.calling, COUNT(*) as count')
+            ->groupBy('ticket_categories.id', 'ticket_categories.name', 'ticket_categories.calling')
+            ->get();
+
+        return response()->json(['total' => $total, 'by_tier' => $byTier]);
+    }
+
+    public function walkinCheckIn(Request $request)
+    {
+        $request->validate([
+            'wristband_qr' => ['required', 'string'],
+            'category_id'  => ['required', 'exists:ticket_categories,id'],
+            'name'         => ['nullable', 'string', 'max:128'],
+        ]);
+
+        $qr       = trim($request->wristband_qr);
+        $name     = trim($request->name) ?: 'Walk-in';
+        $event    = Event::where('is_active', true)->first();
+        $category = TicketCategory::findOrFail($request->category_id);
+
+        $user = User::create([
+            'email'    => 'walkin_' . $qr . '@sseason.local',
+            'name'     => $name,
+            'password' => Hash::make(Str::random(24)),
+        ]);
+
+        $ticket = Ticket::create([
+            'event_id'           => $event->id,
+            'ticket_category_id' => $category->id,
+            'user_id'            => $user->id,
+            'public_code'        => (string) Str::uuid(),
+            'status'             => 'checked_in',
+            'registration_type'  => 'normal',
+        ]);
+
+        $wristband = Wristband::updateOrCreate(
+            ['qr_code' => $qr],
+            ['ticket_id' => $ticket->id, 'user_id' => $user->id, 'linked_at' => now()]
+        );
+
+        TicketCheckin::create([
+            'ticket_id'    => $ticket->id,
+            'wristband_id' => $wristband->id,
+            'direction'    => 'in',
+            'scanned_by'   => auth()->id(),
+        ]);
+
+        ActivityLogger::log('gate_walkin', "Walk-in check-in: {$name} — {$category->name}", $ticket, ['wristband_qr' => $qr]);
+
+        $total = TicketCheckin::where('direction', 'in')->whereDate('created_at', today())->count();
+
+        return response()->json([
+            'success'       => true,
+            'message'       => 'Walk-in check-in berhasil!',
+            'user'          => $name,
+            'category'      => $category->full_label,
+            'checkin_count' => $total,
+        ]);
     }
 
     public function search(Request $request)
@@ -106,6 +181,42 @@ class GateController extends Controller
         ]);
     }
 
+    public function checkWristband(Request $request)
+    {
+        $qr = trim($request->query('qr', ''));
+        if (!$qr) {
+            return response()->json(['found' => false, 'message' => 'QR tidak boleh kosong.']);
+        }
+
+        $wristband = Wristband::with(['ticket.user', 'ticket.category'])->where('qr_code', $qr)->first();
+
+        if (!$wristband) {
+            return response()->json(['found' => false, 'message' => 'Wristband tidak ditemukan.']);
+        }
+
+        if (!$wristband->ticket_id || !$wristband->ticket) {
+            return response()->json(['found' => true, 'linked' => false, 'message' => 'Wristband belum terhubung ke tiket.']);
+        }
+
+        $ticket      = $wristband->ticket;
+        $user        = $ticket->user;
+        $lastCheckin = TicketCheckin::where('ticket_id', $ticket->id)->latest()->first();
+
+        $state = !$lastCheckin ? 'Belum masuk'
+            : ($lastCheckin->direction === 'in' ? 'Di dalam' : 'Sudah keluar');
+
+        return response()->json([
+            'found'       => true,
+            'linked'      => true,
+            'name'        => $user?->name,
+            'email'       => $user?->email,
+            'category'    => $ticket->category?->full_label,
+            'ticket_code' => $ticket->public_code,
+            'state'       => $state,
+            'last_scan'   => $lastCheckin?->created_at->timezone('Asia/Jakarta')->format('H:i:s'),
+        ]);
+    }
+
     public function scan(Request $request)
     {
         $request->validate([
@@ -116,7 +227,12 @@ class GateController extends Controller
         $wristband = Wristband::with(['ticket.user', 'ticket.category'])->where('qr_code', $request->wristband_qr)->first();
 
         if (!$wristband || !$wristband->ticket_id) {
-            return response()->json(['success' => false, 'message' => 'Wristband tidak ditemukan atau belum terhubung ke tiket.'], 404);
+            return response()->json([
+                'success'      => false,
+                'unregistered' => true,
+                'wristband_qr' => $request->wristband_qr,
+                'message'      => 'Wristband belum terdaftar.',
+            ]);
         }
 
         $ticket = $wristband->ticket;

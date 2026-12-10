@@ -22,9 +22,11 @@
             <option value="pending"    @selected(request('ktp_status') === 'pending')>Pending</option>
         </select>
         <select name="sort" class="form-input w-auto">
-            <option value="newest"  @selected(request('sort','newest') === 'newest')>Newest first</option>
-            <option value="oldest"  @selected(request('sort') === 'oldest')>Oldest first</option>
-            <option value="updated" @selected(request('sort') === 'updated')>Recently changed</option>
+            <option value="newest"             @selected(request('sort','newest') === 'newest')>Newest first</option>
+            <option value="oldest"             @selected(request('sort') === 'oldest')>Oldest first</option>
+            <option value="updated"            @selected(request('sort') === 'updated')>Recently changed</option>
+            <option value="wristband_linked"   @selected(request('sort') === 'wristband_linked')>Wristband linked first</option>
+            <option value="wristband_unlinked" @selected(request('sort') === 'wristband_unlinked')>Wristband not linked first</option>
         </select>
         <button class="rounded-xl bg-gold px-5 font-semibold text-olive">Search</button>
         <span class="self-center text-sm text-cream/50">{{ number_format($tickets->total()) }} result{{ $tickets->total() === 1 ? '' : 's' }}</span>
@@ -47,6 +49,7 @@
                     <th class="p-4">NIK</th>
                     <th class="p-4">KTP Status</th>
                     <th class="p-4">Status</th>
+                    <th class="p-4">Wristband</th>
                     <th class="p-4">Issued</th>
                     <th class="p-4">Actions</th>
                 </tr>
@@ -136,34 +139,53 @@
                         @php $statusLabel = ['pending_validation'=>'pending validation','issued'=>'issued','rejected'=>'rejected','checked_in'=>'checked in','hold'=>'Hold'][$ticket->status] ?? str_replace('_',' ',$ticket->status); @endphp
                         <span class="rounded-full px-2 py-0.5 text-xs font-medium {{ $badgeClass }}">{{ $statusLabel }}</span>
                     </td>
-                    <td class="p-4 text-xs">{{ $ticket->created_at->format('d M Y H:i') }}</td>
                     <td class="p-4">
-                        @if(in_array($ticket->status, ['pending_validation', 'hold', 'rejected']))
-                            <div style="display:flex;flex-direction:column;gap:0.4rem;min-width:120px">
-                                <form method="POST" action="{{ route('admin.tickets.validate', $ticket) }}">
-                                    @csrf
-                                    <button style="width:100%;padding:0.35rem 0.75rem;border-radius:0.5rem;background:#16a34a;color:#fff;font-size:0.7rem;font-weight:600;border:none;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='#15803d'" onmouseout="this.style.background='#16a34a'">✓ Validate</button>
-                                </form>
-                                <button type="button"
-                                    style="width:100%;padding:0.35rem 0.75rem;border-radius:0.5rem;background:#d97706;color:#fff;font-size:0.7rem;font-weight:600;border:none;cursor:pointer;white-space:nowrap"
-                                    onmouseover="this.style.background='#b45309'" onmouseout="this.style.background='#d97706'"
-                                    onclick="openReuploadModal('{{ route('admin.tickets.decline-reupload', $ticket) }}')">↩ Reupload</button>
-                                @if($ticket->status !== 'hold')
-                                <form method="POST" action="{{ route('admin.tickets.hold', $ticket) }}">
-                                    @csrf
-                                    <button style="width:100%;padding:0.35rem 0.75rem;border-radius:0.5rem;background:#7c3aed;color:#fff;font-size:0.7rem;font-weight:600;border:none;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='#6d28d9'" onmouseout="this.style.background='#7c3aed'">Hold</button>
-                                </form>
-                                @endif
-                                @if($ticket->status !== 'rejected')
-                                <form method="POST" action="{{ route('admin.tickets.reject', $ticket) }}">
-                                    @csrf
-                                    <button style="width:100%;padding:0.35rem 0.75rem;border-radius:0.5rem;background:#b91c1c;color:#fff;font-size:0.7rem;font-weight:600;border:none;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='#991b1b'" onmouseout="this.style.background='#b91c1c'" onclick="return confirm('Reject this ticket permanently?')">✕ Reject</button>
-                                </form>
-                                @endif
-                            </div>
+                        @if($ticket->wristband)
+                            <span style="display:inline-block;padding:0.2rem 0.6rem;border-radius:9999px;font-size:0.7rem;font-weight:600;background:#14532d;color:#86efac">✓ Linked</span>
+                            <p class="mt-1 text-xs font-mono" style="color:rgba(244,236,215,0.75)">{{ $ticket->wristband->qr_code }}</p>
+                            <form method="POST" action="{{ route('admin.tickets.unlink-wristband', $ticket) }}" style="margin-top:0.35rem">
+                                @csrf
+                                <button type="submit" onclick="return confirm('Unlink wristband {{ $ticket->wristband->qr_code }} from this ticket?')"
+                                    style="padding:0.15rem 0.55rem;border-radius:0.4rem;font-size:0.65rem;font-weight:600;background:rgba(185,28,28,0.3);color:#fca5a5;border:1px solid rgba(185,28,28,0.5);cursor:pointer">Unlink</button>
+                            </form>
                         @else
                             <span class="text-xs text-cream/30">—</span>
                         @endif
+                    </td>
+                    <td class="p-4 text-xs">{{ $ticket->created_at->format('d M Y H:i') }}</td>
+                    <td class="p-4">
+                        <div style="display:flex;flex-direction:column;gap:0.4rem;min-width:120px">
+                        <form method="POST" action="{{ route('admin.tickets.unlink', $ticket) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit"
+                                onclick="return confirm('Unlink ticket {{ $ticket->public_code }} from {{ addslashes($ticket->user?->name) }}?\n\nThis will permanently delete the ticket and free up their slot.')"
+                                style="width:100%;padding:0.35rem 0.75rem;border-radius:0.5rem;background:rgba(185,28,28,0.25);color:#fca5a5;font-size:0.7rem;font-weight:600;border:1px solid rgba(185,28,28,0.4);cursor:pointer;white-space:nowrap"
+                                onmouseover="this.style.background='rgba(185,28,28,0.5)'" onmouseout="this.style.background='rgba(185,28,28,0.25)'">✕ Unlink Ticket</button>
+                        </form>
+                        @if(in_array($ticket->status, ['pending_validation', 'hold', 'rejected']))
+                            <form method="POST" action="{{ route('admin.tickets.validate', $ticket) }}">
+                                @csrf
+                                <button style="width:100%;padding:0.35rem 0.75rem;border-radius:0.5rem;background:#16a34a;color:#fff;font-size:0.7rem;font-weight:600;border:none;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='#15803d'" onmouseout="this.style.background='#16a34a'">✓ Validate</button>
+                            </form>
+                            <button type="button"
+                                style="width:100%;padding:0.35rem 0.75rem;border-radius:0.5rem;background:#d97706;color:#fff;font-size:0.7rem;font-weight:600;border:none;cursor:pointer;white-space:nowrap"
+                                onmouseover="this.style.background='#b45309'" onmouseout="this.style.background='#d97706'"
+                                onclick="openReuploadModal('{{ route('admin.tickets.decline-reupload', $ticket) }}')">↩ Reupload</button>
+                            @if($ticket->status !== 'hold')
+                            <form method="POST" action="{{ route('admin.tickets.hold', $ticket) }}">
+                                @csrf
+                                <button style="width:100%;padding:0.35rem 0.75rem;border-radius:0.5rem;background:#7c3aed;color:#fff;font-size:0.7rem;font-weight:600;border:none;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='#6d28d9'" onmouseout="this.style.background='#7c3aed'">Hold</button>
+                            </form>
+                            @endif
+                            @if($ticket->status !== 'rejected')
+                            <form method="POST" action="{{ route('admin.tickets.reject', $ticket) }}">
+                                @csrf
+                                <button style="width:100%;padding:0.35rem 0.75rem;border-radius:0.5rem;background:#b91c1c;color:#fff;font-size:0.7rem;font-weight:600;border:none;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='#991b1b'" onmouseout="this.style.background='#b91c1c'" onclick="return confirm('Reject this ticket permanently?')">✕ Reject</button>
+                            </form>
+                            @endif
+                        @endif
+                        </div>
                     </td>
                 </tr>
                 @empty
